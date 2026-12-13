@@ -528,4 +528,13 @@ abstract class ComponentsModule {
 
     @ContributesAndroidInjector
     abstract AlbumSharingBottomSheet albumSharingBottomSheet();
+
+    @ContributesAndroidInjector
+    abstract com.nextcloud.client.tv.TvActivity tvActivity();
+
+    @ContributesAndroidInjector
+    abstract com.nextcloud.client.tv.TvViewerActivity tvViewerActivity();
+
+    @ContributesAndroidInjector
+    abstract com.nextcloud.client.tv.TvPlayerActivity tvPlayerActivity();
 }

@@ -112,7 +112,7 @@ android {
             "TEST_SERVER_PASSWORD" to ncTestServerPassword.toString(),
             "disableAnalytics" to "true"
         )
-        applicationId = "com.nextcloud.client"
+        applicationId = "io.github.aravitz90.nctv"
         minSdk = 28
         targetSdk = 36
         compileSdk = 37
@@ -155,17 +155,17 @@ android {
         productFlavors {
             // used for f-droid
             register("generic") {
-                applicationId = "com.nextcloud.client"
+                applicationId = "io.github.aravitz90.nctv"
                 dimension = "default"
             }
 
             register("gplay") {
-                applicationId = "com.nextcloud.client"
+                applicationId = "io.github.aravitz90.nctv"
                 dimension = "default"
             }
 
             register("huawei") {
-                applicationId = "com.nextcloud.client"
+                applicationId = "io.github.aravitz90.nctv"
                 dimension = "default"
             }
 
@@ -195,6 +195,13 @@ android {
     packaging.resources {
         excludes.addAll(listOf("META-INF/LICENSE*", "META-INF/versions/9/OSGI-INF/MANIFEST*"))
         pickFirsts.add("MANIFEST.MF") // workaround for duplicated manifest on some dependencies
+    }
+
+    // TV: VLC and the document scanner's OpenCV each bring the C++ runtime. Only one
+    // copy can be loaded, so the app carries VLC's, the newer one (backward compatible,
+    // so OpenCV runs on it too), taken from the VLC library by extractVlcCxxRuntime below.
+    packaging.jniLibs {
+        pickFirsts.add("lib/*/libc++_shared.so")
     }
 
     buildFeatures {
@@ -355,6 +362,26 @@ val appScanConfigurations = listOf(
     qaImplementationConfiguration
 )
 
+// region TV: VLC's C++ runtime, for the app itself (see packaging above)
+val vlcCxxRuntime: Configuration by configurations.creating
+val vlcCxxDir = layout.buildDirectory.dir("generated/vlc-cxx")
+interface TvArchives {
+    @get:Inject val archives: ArchiveOperations
+}
+val tvArchives = objects.newInstance<TvArchives>().archives
+val extractVlcCxxRuntime by tasks.registering(Copy::class) {
+    val archives = tvArchives
+    from(vlcCxxRuntime.elements.map { files -> files.map { archives.zipTree(it.asFile) } }) {
+        include("jni/*/libc++_shared.so")
+        eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
+        includeEmptyDirs = false
+    }
+    into(vlcCxxDir)
+}
+android.sourceSets.getByName("main").jniLibs.srcDir(vlcCxxDir.get().asFile)
+tasks.named("preBuild") { dependsOn(extractVlcCxxRuntime) }
+// endregion
+
 dependencies {
     // region Nextcloud library
     implementation(libs.android.library) {
@@ -376,6 +403,13 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.foundation)
     debugImplementation(libs.compose.ui.tooling)
+    // endregion
+
+    // region TV
+    implementation(libs.tv.material)
+    implementation(libs.zxing.core)
+    implementation(libs.libvlc)
+    vlcCxxRuntime(libs.libvlc) { isTransitive = false }
     // endregion
 
     // region Media3

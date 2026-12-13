@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ NCTV - Android TV app for Nextcloud servers, built on the Nextcloud Android client
+  ~
+  ~ SPDX-FileCopyrightText: 2026 Ravitz Computers
+  ~ SPDX-FileCopyrightText: 2026 aravitz90
+  ~ SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<resources>
+    <!-- TV: dark, edge to edge, no action bar. -->
+    <style name="Theme.Tv" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="colorPrimary">@color/primary</item>
+    </style>
+
+    <!-- The menu down the left -->
+    <string name="tv_home">Home</string>
+    <string name="tv_files">Files</string>
+    <string name="tv_photos">Photos</string>
+    <string name="tv_videos">Videos</string>
+    <string name="tv_music">Music</string>
+    <string name="tv_settings">Settings</string>
+
+    <!-- Home and lists -->
+    <string name="tv_recent_photos">Recent photos</string>
+    <string name="tv_recent_videos">Recent videos</string>
+    <string name="tv_recent_music">Recent music</string>
+    <string name="tv_recent_documents">Recent documents</string>
+    <string name="tv_favorites">Favorites</string>
+    <string name="tv_all_files">All files</string>
+    <string name="tv_up">Back to %1$s</string>
+    <string name="tv_loading">Loading…</string>
+    <string name="tv_nothing_here">Nothing here yet.</string>
+    <string name="tv_try_again">Try again</string>
+    <string name="tv_could_not_load">Couldn\'t reach your server. Press OK to try again.</string>
+
+    <!-- Viewing and playing -->
+    <string name="tv_cannot_open">This kind of file can\'t be shown on the TV yet.</string>
+    <string name="tv_cannot_play">This file can\'t be played.</string>
+    <string name="tv_downloading">Getting the file…</string>
+    <string name="tv_open_with">Open with another app</string>
+    <string name="tv_page_of">Page %1$d of %2$d</string>
+    <string name="tv_photo_of">%1$d of %2$d</string>
+    <string name="tv_slideshow">Slideshow</string>
+
+    <!-- Accounts and settings -->
+    <string name="tv_accounts">Accounts on this TV</string>
+    <string name="tv_account_current">Using now</string>
+    <string name="tv_add_account">Add an account</string>
+    <string name="tv_add_account_title">Add an account</string>
+    <string name="tv_signed_in_as">Signed in as %1$s</string>
+    <string name="tv_switch_account">Also on this TV:</string>
+    <string name="tv_help">Help</string>
+    <string name="tv_version">NCTV %1$s</string>
+    <string name="tv_privacy">NCTV is an unofficial, open-source app, not made or endorsed by Nextcloud GmbH. Your files go only between this TV and your own server.</string>
+    <string name="tv_sign_out">Sign out of this TV</string>
+    <string name="tv_sign_out_title">Sign %1$s out of this TV?</string>
+    <string name="tv_sign_out_explain">Your files stay on your server. To use this account here again, sign in again.</string>
+    <string name="tv_sign_out_others">Other accounts on this TV stay signed in.</string>
+    <string name="tv_sign_out_confirm">Sign out</string>
+    <string name="tv_sign_out_cancel">Cancel</string>
+    <string name="tv_signing_out">Signing out…</string>
+
+    <!-- Setting up: server, then a QR code for a phone -->
+    <string name="tv_setup_title">Sign in to your Nextcloud</string>
+    <string name="tv_setup_server_hint">Type your server\'s address, the same one you open in a browser. Press OK on the box to type.</string>
+    <string name="tv_setup_server_label">Server address</string>
+    <string name="tv_setup_not_nextcloud">That address doesn\'t answer like a Nextcloud server. Check it and try again.</string>
+    <string name="tv_setup_unreachable">Couldn\'t reach that address. Check it and the TV\'s internet, then try again.</string>
+    <string name="tv_setup_phone">Scan this code with your phone\'s camera, sign in there, and choose Grant access.</string>
+    <string name="tv_setup_or_link">Or open this link on any device:</string>
+    <string name="tv_setup_waiting">Waiting for you to grant access…</string>
+    <string name="tv_setup_use_remote">Sign in with the remote</string>
+    <string name="tv_setup_change_server">Change server</string>
+    <string name="tv_setup_done">All set!</string>
+    <string name="tv_setup_expired">That code ran out. Press OK for a new one.</string>
+    <string name="tv_setup_failed">Couldn\'t start signing in. Check the TV\'s internet and press OK to try again.</string>
+    <string name="tv_setup_new_code">New code</string>
+
+    <!-- Signing in with the remote -->
+    <string name="tv_signin_title">Sign in on this TV</string>
+    <string name="tv_signin_hint">Use the same username and password as on your server\'s website. Press OK on a box to type, then Next.</string>
+    <string name="tv_signin_user">Username or email</string>
+    <string name="tv_signin_password">Password</string>
+    <string name="tv_signin_button">Sign in</string>
+    <string name="tv_signin_continue">Continue</string>
+    <string name="tv_signin_again">Start again</string>
+    <string name="tv_signin_use_phone">Use a phone instead</string>
+    <string name="tv_signin_wrong">That username or password didn\'t work. Try again.</string>
+    <string name="tv_signin_failed">Something went wrong signing in. If your server signs in through another website, use a phone instead.</string>
+    <string name="tv_signin_two_step_title">Two-step sign-in</string>
+    <string name="tv_signin_pick_hint">Your account asks for a second step. Choose how to get your code.</string>
+    <string name="tv_signin_code_label">Code</string>
+    <string name="tv_signin_code_hint">Type the code from your authenticator app, or one of your backup codes.</string>
+    <string name="tv_signin_email_hint">Your server emailed you a code. Type it here.</string>
+    <string name="tv_signin_wrong_code">That code didn\'t work. Try again with a fresh one.</string>
+
+    <!-- Help made for the TV -->
+    <string name="tv_help_title">Help</string>
+    <string name="tv_help_open_hint">Press Right to read, then Up and Down to scroll.</string>
+    <string name="tv_help_reading_hint">Up and Down scroll. Left or Back goes back to the topics.</string>
+    <string name="tv_help_remote_title">Using the remote</string>
+    <string name="tv_help_remote">The arrows move around and OK chooses. Whatever the remote is on is always coloured, with a white frame.\n\nBack takes you back one step. From any screen, press Left until the menu opens on the left side: Home, Files, Photos, Videos, Music and Settings.\n\nTyping: press OK on a box and the TV\'s keyboard opens. Its Next and Done keys move you along. Up and Down always take you out of a box.\n\nA Bluetooth or USB keyboard and mouse work too. The arrow keys and Enter act like the remote, Esc is Back, and a mouse click is OK.</string>
+    <string name="tv_help_accounts_title">Signing in and accounts</string>
+    <string name="tv_help_accounts">First type your Nextcloud server\'s address. The TV then shows a QR code: scan it with your phone, sign in there (two-step codes and single sign-on work as usual) and choose Grant access. Nothing else is typed with the remote.\n\nNo phone at hand? Choose Sign in with the remote and type your username and password. If your account uses two-step sign-in, type the code from your authenticator app, an emailed code, or one of your backup codes.\n\nIn Settings you can add another account, on the same server or another one, switch between the accounts on this TV, or sign out.\n\nThe TV gets its own app password; your real password is never stored on it. It is listed under Security in your Nextcloud settings, where you can remove it at any time.</string>
+    <string name="tv_help_watch_title">Photos, videos and music</string>
+    <string name="tv_help_watch">Photos: Left and Right go to the previous and next photo. OK starts or stops a slideshow. Up or Down shows the photo\'s details.\n\nVideos: OK pauses and plays, and shows the controls. Videos pick up where you left off. Videos play exactly as they are stored, with nothing converted on the server. If the TV can\'t play a video itself, the app switches to its built-in backup player (VLC). There, Left goes back 10 seconds, Right skips ahead 30 seconds, Up changes the subtitles and Down changes the sound track.\n\nMusic keeps playing while you look at other things.</string>
+    <string name="tv_help_files_title">Files and documents</string>
+    <string name="tv_help_files">Files shows all your folders. OK opens a folder or a file, and Back or the Up button goes to the folder above.\n\nPDFs open page by page: Left and Right turn the pages. Text files scroll with Up and Down.\n\nFor anything the TV can\'t show, the app offers to open it in another app on the TV.</string>
+    <string name="tv_help_privacy_title">Privacy</string>
+    <string name="tv_help_privacy">Your files stay on your own Nextcloud server. The TV streams them from there and keeps only a small, temporary cache.\n\nThe app sends nothing anywhere else: no ads, no tracking, no analytics.</string>
+    <string name="tv_help_contact_title">Getting help</string>
+    <string name="tv_help_contact">NCTV is an unofficial, open-source app for Nextcloud servers, not made or endorsed by Nextcloud GmbH.\n\nSomething not working, or have an idea? Open an issue at github.com/aravitz90/nctv and say which TV you have.</string>
+</resources>

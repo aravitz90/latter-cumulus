@@ -60,6 +60,10 @@ markwonVersion = "4.6.2"
 materialIconsCoreVersion = "1.7.8"
 materialVersion = "1.14.0"
 media3 = "1.11.0"
+# TV: Compose for TV, QR codes for sign-in, VLC for formats Media3 cannot play
+tvMaterial = "1.1.0"
+zxingVersion = "3.3.0"
+libvlc = "3.7.8"
 mockitoKotlinVersion = "6.3.0"
 mockitoVersion = "5.22.0"
 mockkVersion = "1.14.11"
@@ -188,6 +192,11 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-activity = { module = "androidx.activity:activity-compose" }
+
+# TV
+tv-material = { module = "androidx.tv:tv-material", version.ref = "tvMaterial" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxingVersion" }
+libvlc = { module = "org.videolan.android:libvlc-all", version.ref = "libvlc" }
 
 # Media3
 media3-datasource = { module = "androidx.media3:media3-datasource-okhttp", version.ref = "media3" }

@@ -233,6 +233,13 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
     @Inject ColorUtil colorUtil;
     @Inject ClientFactory clientFactory;
 
+    /**
+     * TV: a "nc://login/..." sign-in (with an app password) from the TV's own sign-in screens.
+     * It comes in an extra, never as the intent's link, because Android writes a started
+     * intent's link to the system log.
+     */
+    public static final String EXTRA_TV_SIGN_IN = "com.nextcloud.client.tv.SIGN_IN";
+
     private AuthObject authObject = null;
     private String fallbackToken;
     private boolean onlyAdd = false;
@@ -260,6 +267,7 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         viewThemeUtils = viewThemeUtilsFactory.withPrimaryAsBackground();
         viewThemeUtils.platform.colorStatusBar(this, getResources().getColor(R.color.primary));
 
+        takeTvSignIn(getIntent());
         Uri data = getIntent().getData();
         boolean directLogin = data != null && data.toString().startsWith(getString(R.string.login_data_own_scheme));
         if (savedInstanceState == null && !directLogin) {
@@ -842,6 +850,9 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         Log_OC.d(TAG, "onNewIntent()");
+        if (takeTvSignIn(intent)) {
+            setIntent(intent);
+        }
 
         if (intent.getBooleanExtra(FirstRunActivity.EXTRA_EXIT, false)) {
             super.finish();
@@ -1403,10 +1414,27 @@ public class AuthenticatorActivity extends AccountAuthenticatorActivity
         }
     }
 
+    /* TV: moves the sign-in from the extra into the intent's link, where the direct
+       sign-in looks for it. False when there was none. */
+    private boolean takeTvSignIn(Intent intent) {
+        String signIn = intent.getStringExtra(EXTRA_TV_SIGN_IN);
+        if (signIn == null || signIn.isEmpty()) {
+            return false;
+        }
+        intent.removeExtra(EXTRA_TV_SIGN_IN);
+        intent.setData(Uri.parse(signIn));
+        return true;
+    }
+
     private void endSuccess() {
         if (!onlyAdd) {
             if (MDMConfig.INSTANCE.enforceProtection(this) && Objects.equals(preferences.getLockPreference(), SettingsActivity.LOCK_NONE)) {
                 Intent i = new Intent(this, SettingsActivity.class);
+                startActivity(i);
+            } else if (com.nextcloud.client.tv.TvMode.isTv(this)) {
+                // TV: signed in, straight to the TV layout.
+                Intent i = new Intent(this, com.nextcloud.client.tv.TvActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(i);
             } else {
                 Intent i = new Intent(this, FileDisplayActivity.class);

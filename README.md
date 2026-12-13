@@ -1,123 +1,208 @@
 <!--
- ~ SPDX-FileCopyrightText: 2016-2024 Nextcloud GmbH and Nextcloud contributors
- ~ SPDX-License-Identifier: AGPL-3.0-or-later OR GPL-2.0-only
+ ~ SPDX-FileCopyrightText: 2026 aravitz90
+ ~ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# [Nextcloud](https://nextcloud.com) Android app :iphone:
+# NCTV: an Android TV app for Nextcloud servers
 
-[![REUSE status](https://api.reuse.software/badge/github.com/nextcloud/android)](https://api.reuse.software/info/github.com/nextcloud/android) [![Build Status](https://drone.nextcloud.com/api/badges/nextcloud/android/status.svg)](https://drone.nextcloud.com/nextcloud/android) [![Codacy Badge](https://app.codacy.com/project/badge/Grade/fb4cf26336774ee3a5c9adfe829c41aa)](https://app.codacy.com/gh/nextcloud/android/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade) [![Releases](https://img.shields.io/github/release/nextcloud/android.svg)](https://github.com/nextcloud/android/releases/latest)
+NCTV puts your own Nextcloud on the big screen. It is a fork of the
+[Nextcloud Android app](https://github.com/nextcloud/android) with screens added for
+**Android TV and Google TV**, made to be used with a remote.
 
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" 
-alt="Download from Google Play" 
-height="80">](https://play.google.com/store/apps/details?id=com.nextcloud.client)
-[<img src="https://f-droid.org/badge/get-it-on.png"
-alt="Get it on F-Droid"
-height="80">](https://f-droid.org/packages/com.nextcloud.client/)
-[<img src="https://github.com/user-attachments/assets/713d71c5-3dec-4ec4-a3f2-8d28d025a9c6"
-alt="Get it with Obtainium"
-height="80">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.nextcloud.client%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnextcloud%2Fandroid%22%2C%22author%22%3A%22nextcloud%22%2C%22name%22%3A%22Nextcloud%22%2C%22preferredApkIndex%22%3A0%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%2C%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22filterReleaseNotesByRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22verifyLatestTag%5C%22%3Afalse%2C%5C%22sortMethodChoice%5C%22%3A%5C%22date%5C%22%2C%5C%22useLatestAssetDateAsReleaseDate%5C%22%3Afalse%2C%5C%22releaseTitleAsVersion%5C%22%3Afalse%2C%5C%22trackOnly%5C%22%3Afalse%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%22%5C%22%2C%5C%22versionDetection%5C%22%3Atrue%2C%5C%22releaseDateAsVersion%5C%22%3Afalse%2C%5C%22useVersionCodeAsOSVersion%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5Enextcloud.*%5C%22%2C%5C%22invertAPKFilter%5C%22%3Afalse%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%2C%5C%22appName%5C%22%3A%5C%22%5C%22%2C%5C%22appAuthor%5C%22%3A%5C%22%5C%22%2C%5C%22shizukuPretendToBeGooglePlay%5C%22%3Afalse%2C%5C%22allowInsecure%5C%22%3Afalse%2C%5C%22exemptFromBackgroundUpdates%5C%22%3Afalse%2C%5C%22skipUpdateNotifications%5C%22%3Afalse%2C%5C%22about%5C%22%3A%5C%22Nextcloud%20ist%20eine%20Cloudanwendung%2C%20die%20selbst%20gehostet%20werden%20kann.%5C%22%2C%5C%22refreshBeforeDownload%5C%22%3Atrue%7D%22%2C%22overrideSource%22%3Anull%7D)
+> **NCTV is unofficial.** It is not made, endorsed or supported by Nextcloud GmbH.
+> "Nextcloud" and the Nextcloud logo are trademarks of Nextcloud GmbH. This project
+> uses the name only to say which servers the app works with. It does not use the logo.
+> See [Trademarks](#trademarks).
 
-Signing certificate fingerprint to [verify](https://developer.android.com/studio/command-line/apksigner#usage-verify) the APK using the official Android documentation.
-- APK with "gplay" name, found [here](https://github.com/nextcloud/android/releases) or distributed via Google Play Store
-- APK with "nextcloud", found [here](https://github.com/nextcloud/android/releases)
-- not suitable for Fdroid downloads, as Fdroid is signing it on their own
+![NCTV's first screen on a TV](doc/nctv/tv-setup.png)
+
+**Status: early, community-driven.** The first version builds and opens on an Android TV
+emulator. It has **not been tested end to end against a real server yet**. This is a
+starting point that others are welcome to pick up and finish. See [What's left to do](#whats-left-to-do).
+
+---
+
+## What it does
+
+On a TV (any Android TV / Google TV device), NCTV opens its own TV layout:
+
+- **Home**: rows of your newest photos, videos, music and documents, plus favourites.
+  These come from the server's own search.
+- **Files**: browse every folder.
+- **Photos**: full screen, Left and Right to move, OK for a slideshow.
+- **Videos and music**: streamed straight from the server with Android's player (Media3).
+  **VLC** takes over automatically for formats the TV can't decode, such as old codecs or DTS sound.
+  Videos resume where you left off.
+- **PDFs and text files** in a TV viewer. Anything else is offered to another app on the TV.
+- **Several accounts**, on one server or several. Add, switch and sign out from Settings.
+- **Help** written for the remote.
+
+On a phone or tablet the same APK works like the normal Nextcloud Android app. It is
+the same code, just rebranded.
+
+### Signing in, without typing a password with a remote
+
+1. The TV asks for your **server address** once (it remembers it).
+2. **QR code (default):** the TV starts Nextcloud's standard
+   [Login Flow v2](https://docs.nextcloud.com/server/latest/developer_manual/client_apis/LoginFlow/index.html)
+   and shows the sign-in link as a QR code and as text. Scan it with your phone, sign in
+   there and choose **Grant access**. Two-step sign-in and single sign-on (SAML/OIDC) work
+   as usual, because it is your server's own page. The TV then receives its **own app
+   password**.
+3. **Sign in with the remote:** type your username, password and, if asked, a two-step
+   code (authenticator app, email code or backup code) on the TV. Behind the scenes this
+   drives the same Login Flow v2 pages in a hidden WebView that can only visit your server.
+   It doesn't work for servers that sign in only through another site (SSO). Use the QR code for those.
+
+Either way the TV keeps only an app password. Your real password is never stored, and you can
+revoke the TV at any time under **Settings → Security** on your Nextcloud.
+
+---
+
+## Install
+
+There are no published releases yet. For now, build it yourself (below) and sideload the APK
+with `adb install`, or with a file manager on the TV.
+
+## Build it yourself
+
+Requirements:
+
+- **JDK 21** (for example Eclipse Temurin 21)
+- **Android SDK** with platform **37** and build-tools (Android Studio installs these)
+- About 10 GB of free disk space, and an internet connection the first time (Gradle downloads dependencies)
+
+```sh
+git clone https://github.com/aravitz90/nctv.git
+cd nctv
+git checkout tv                    # the NCTV branch
+echo "sdk.dir=/path/to/Android/Sdk" > local.properties
+./gradlew assembleGenericDebug     # Windows: gradlew.bat assembleGenericDebug
 ```
-SHA-256: fb009522f65e25802261b67b10a45fd70e610031976f40b28a649e152ded0373   
-SHA-1: 74aa1702e714941be481e1f7ce4a8f779c19dcea
+
+The APK ends up in `app/build/outputs/apk/generic/debug/app-generic-debug.apk`.
+
+- Build only the **`generic`** flavour. It has no Google services, the same as F-Droid.
+  The `gplay`, `huawei`, `qa` and `versionDev` flavours are inherited from upstream and
+  have not been looked at for NCTV.
+- The debug APK is large (about 320 MB) because it carries every processor type plus VLC.
+  A release build should be split per ABI (see the to-do list).
+- Gradle **dependency verification** is on (`gradle/verification-metadata.xml`). When you
+  add or update a dependency, regenerate it with
+  `./gradlew --write-verification-metadata pgp,sha256 assembleGenericDebug` and check the diff.
+
+### Try it on an emulator
+
+In Android Studio's Device Manager, create a **Television** device (for example "Television
+1080p", image "Google TV", API 36). Then:
+
+```sh
+adb -s emulator-5554 install -r app/build/outputs/apk/generic/debug/app-generic-debug.apk
+adb -s emulator-5554 shell monkey -p io.github.aravitz90.nctv -c android.intent.category.LEANBACK_LAUNCHER 1
 ```
 
-**The Android client for [Nextcloud](https://nextcloud.com). Easily work with your data on your Nextcloud.**
+You need a Nextcloud server to sign in to. A throwaway one is easy with Docker:
+`docker run -d -p 8080:80 nextcloud` (then open http://localhost:8080 once to create an admin).
+From the emulator, your computer is `http://10.0.2.2:8080`.
 
-![App screenshots](/doc/Nextcloud_Android_Screenshots.png "App screenshots")
+---
 
-## Getting help :rescue\_worker\_helmet:
+## Where things are
 
-Note: The section *Known Problems / FAQs* below may already document your situation.
+Everything NCTV adds sits in its own places, so merging new upstream releases stays easy.
 
-If you need assistance or want to ask a question about the Android app, you are welcome to [ask for support](https://help.nextcloud.com/c/clients/android) in the [Nextcloud Help Forum](https://help.nextcloud.com). If you have found a probable bug or have an enhancement idea, feel free to [open a new Issue on GitHub](https://github.com/nextcloud/android/issues).
+| Path | What |
+|---|---|
+| `app/src/main/java/com/nextcloud/client/tv/` | **All TV code** (Kotlin, Jetpack Compose for TV) |
+| `.../tv/TvStartActivity.kt` | Entry point from the TV launcher; picks setup or the TV home |
+| `.../tv/TvSetupActivity.kt` | Server address → QR code sign-in |
+| `.../tv/TvLoginFlow.kt` | Login Flow v2 client (start, poll, host checks) |
+| `.../tv/TvSignInActivity.kt`, `TvWebSignIn.kt` | Sign-in with the remote (username, password, 2FA) |
+| `.../tv/TvSignIn.kt` | Hands the finished sign-in to the app's normal account creation |
+| `.../tv/TvActivity.kt` | The TV home: menu, Home rows, Files, Photos, Videos, Music, Settings |
+| `.../tv/TvLibrary.kt` | Server search and folder listings for the rows and grids |
+| `.../tv/TvPlayerActivity.kt`, `TvStreamRelay.kt` | Media3 player, VLC fallback, local relay so VLC can stream with the app's sign-in |
+| `.../tv/TvViewerActivity.kt` | Photos, slideshow, PDF and text viewer |
+| `.../tv/TvFocus.kt`, `TvComponents.kt`, `TvTheme.kt`, `TvTextField.kt` | Remote-friendly buttons, cards, text boxes, colours |
+| `app/src/main/res/values/tv.xml` | All TV strings and the TV theme |
+| `app/src/main/res/values/setup.xml` | Name, app ID-based authorities, account type, colours, links |
 
-If you're not sure if something is a bug or a configuration matter (with your client, server, proxy, etc.), the [Nextcloud Help Forum](https://help.nextcloud.com) is probably the best place to start so that you can get feedback (you can always return here, after getting feedback there, to report a suspected bug). 
+Small hooks in upstream files (search for "TV:"):
 
-Keep in mind, that this repository only manages the Android app. If you find bugs or have problems with the server/backend, you should use the Nextcloud Help Forum to ask for help or report the bug to the [Nextcloud server team](https://github.com/nextcloud/server)!
+- `AndroidManifest.xml`: TV activities, `LEANBACK_LAUNCHER`, banner, leanback not required
+- `authentication/AuthenticatorActivity.java`: accepts the TV's sign-in via an extra
+  (`EXTRA_TV_SIGN_IN`), so the app password never appears in the system log, and opens the
+  TV home after signing in on a TV
+- `nmc/android/ui/LauncherActivity.kt`: on a TV, start the TV layout
+- `client/di/ComponentsModule.java`: dependency injection for the TV activities
+- `app/build.gradle.kts`, `gradle/libs.versions.toml`: `androidx.tv:tv-material`, ZXing (QR),
+  `libvlc-all`, and packaging VLC's C++ runtime
 
-## How to contribute :rocket:
+## Keeping up with upstream
 
-If you want to [contribute](https://nextcloud.com/contribute/) to the Nextcloud Android client app, there are many ways to help whether or not you are a coder: 
+```sh
+git remote add upstream https://github.com/nextcloud/android.git
+git fetch upstream --tags
+git checkout tv
+git merge stable-35.0.3            # the next upstream stable tag
+```
 
-*   helping out other users on our forum at https://help.nextcloud.com
-*   providing translations of the app on [Transifex](https://app.transifex.com/nextcloud/nextcloud/android/)
-*   reporting problems / suggesting enhancements by [opening new issues](https://github.com/nextcloud/android/issues/new/choose)
-*   implementing proposed bug fixes and enhancement ideas by submitting PRs (associated with a corresponding issue preferably)
-*   reviewing [pull requests](https://github.com/nextcloud/android/pulls) and providing feedback on code, implementation, and functionality
-*   Add [automated tests](CONTRIBUTING.md#testing) for existing functionality
-*   installing and testing [pull request builds](https://github.com/nextcloud/android/pulls), [daily/dev builds](https://github.com/nextcloud/android#development-version-hammer), or [RCs/release candidate builds](https://github.com/nextcloud/android/releases) 
-*   enhancing Admin, User, or Developer [documentation](https://github.com/nextcloud/documentation/)
-*   hitting hard on the latest stable release by testing fundamental features and evaluating the user experience
-*   proactively getting familiar with [how to gather debug logs](https://github.com/nextcloud/android#getting-debug-info-via-logcat-mag) from your devices (so that you are prepared to provide a detailed report if you encounter a problem with the app in the future)
+Conflicts are usually limited to the hooks listed above, plus `setup.xml` and the launcher icons.
 
-## Contribution Guidelines & License :scroll:
+---
 
-[GPLv2](https://github.com/nextcloud/android/blob/master/LICENSE.txt). All contributions to this repository from June, 16 2016 on are considered to be licensed under the AGPLv3 or any later version.
+## What's left to do
 
-Nextcloud doesn't require a CLA (Contributor License Agreement). The copyright belongs to all the individual contributors. Therefore we recommend that every contributor adds following line to the header of a file, if they changed it substantially:
+Pull requests are welcome. Roughly in order:
 
-	SPDX-FileCopyrightText: <year> <your name> <your email address>
+1. **Test end to end on a real server**: QR sign-in, sign-in with the remote (with and
+   without 2FA), browsing, playback, the VLC fallback, multiple accounts, sign-out.
+2. **Release builds**: signing, ABI splits (`arm64-v8a`, `armeabi-v7a`, `x86_64`) to shrink
+   the APK, and NCTV's own version numbers (it still says 35.0.2 from upstream).
+3. **GitHub Actions**: build on every push and attach signed APKs to a GitHub Release on
+   each `v*` tag. Upstream's own workflows came along with the fork and are written for Nextcloud's
+   infrastructure. Review or delete them before enabling Actions.
+4. **F-Droid**: the store text is in `fastlane/metadata/android/en-US/`. Submit to
+   [fdroiddata](https://gitlab.com/fdroid/fdroiddata) once releases are tagged.
+5. **Branding leftovers**: some phone screens and texts still say "Nextcloud". Where they
+   mean the server that's fine. Where they mean this app, they should use `@string/app_name`.
+6. **Office documents** on the TV: Nextcloud Office or Collabora editing with a remote.
+7. **Translations**: TV strings are English only (`res/values/tv.xml`).
+8. Phone-to-TV hand-off using the phone app (scan the TV's code in NCTV on a phone and grant
+   in one tap). Vanilla Nextcloud has no relay for this, so it needs a design that adds
+   no server-side pieces.
 
-Please read the [Code of Conduct](https://nextcloud.com/community/code-of-conduct/). This document offers some guidance to ensure Nextcloud participants can cooperate effectively in a positive and inspiring atmosphere, and to explain how together we can strengthen and support each other.
+## Licence
 
-Please review the [guidelines for contributing](https://github.com/nextcloud/android/blob/master/CONTRIBUTING.md) to this repository.
+NCTV is free software under the **GNU Affero General Public License v3.0 or later**
+([LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt)), the same as the
+Nextcloud Android app it is built on. Some inherited upstream files are
+"AGPL-3.0-or-later OR GPL-2.0-only" or carry other licences. Every file states its own
+licence in an SPDX header, or in [REUSE.toml](REUSE.toml) for files that can't carry one.
+The project follows the [REUSE](https://reuse.software) specification.
 
-More information on how to contribute: <https://nextcloud.com/contribute/>
+If you distribute a modified version, the AGPL requires you to offer its source code.
 
-## Start contributing :hammer\_and\_wrench:
+### Credits
 
-Make sure you read [SETUP.md](https://github.com/nextcloud/android/blob/master/SETUP.md) and [CONTRIBUTING.md](https://github.com/nextcloud/android/blob/master/CONTRIBUTING.md) before you start working on this project. But basically: fork this repository and contribute back using pull requests to the master branch.
-Easy starting points are also reviewing [pull requests](https://github.com/nextcloud/android/pulls) and working on [starter issues](https://github.com/nextcloud/android/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22).
+- **Nextcloud Android app**: © Nextcloud GmbH and Nextcloud contributors, and before them
+  ownCloud Inc. All of the phone app, sync, accounts, networking and the player's data source
+  are theirs. See [README-upstream.md](README-upstream.md) and the upstream
+  [repository](https://github.com/nextcloud/android).
+- **Nextcloud Android library**: © Nextcloud GmbH and contributors (MIT).
+- **TV screens**: © 2026 Ravitz Computers and aravitz90, released here as open source.
+- **VLC for Android** (`libvlc-all`): © VideoLAN and contributors (LGPL-2.1-or-later).
+- **ZXing** (QR codes): Apache-2.0. **Jetpack Compose for TV**: Apache-2.0.
 
-## Logs
+### Trademarks
 
-### Getting debug info via logcat :mag:
+"Nextcloud" is a registered trademark of Nextcloud GmbH. Under Nextcloud's
+[trademark guidelines](https://nextcloud.com/trademarks/), client apps may not put
+"Nextcloud" in their name or use the Nextcloud logo, and must say clearly that they are
+not the official client. That is why this app is called **NCTV**, has its own icon, and
+says it is unofficial. All of Nextcloud's trademarked logo files were removed from this fork.
+Please keep it that way in forks and pull requests.
 
-#### With a linux computer:
+## Security
 
-*   enable USB-Debugging in your smartphones developer settings and connect it via USB
-*   open command prompt/terminal
-*   enter `adb logcat --pid=$(adb shell pidof -s 'com.nextcloud.client') > logcatOutput.txt` to save the output to this file
-
-**Note:** You must have [adb](https://developer.android.com/studio/releases/platform-tools.html) installed first!
-
-#### On Windows:
-
-*   download and install [Minimal ADB and fastboot](https://forum.xda-developers.com/t/tool-minimal-adb-and-fastboot-2-9-18.2317790/#post-42407269)
-*   enable USB-Debugging in your smartphones developer settings and connect it via USB
-*   launch Minimal ADB and fastboot
-*   enter `adb shell pidof -s 'com.nextcloud.client'` and use the output as `<processID>` in the following command:
-*   `adb logcat --pid=<processID> > "%USERPROFILE%\Downloads\logcatOutput.txt"` (This will produce a `logcatOutput.txt` file in your downloads)
-*   if the processID is `18841`, an example command is: `adb logcat --pid=18841 > "%USERPROFILE%\Downloads\logcatOutput.txt"` (You might cancel the process after a while manually: it will not be exited automatically.)
-*   For a PowerShell terminal, replace `%USERPROFILE%` with `$env:USERPROFILE` in the commands above.
-
-#### On a device (with root) :wrench:
-
-*   open terminal app *(can be enabled in developer options)*
-*   get root access via "su"
-*   enter `logcat -d --pid $(pidof -s com.nextcloud.client) -f /sdcard/logcatOutput.txt`
-
-or
-
-*   use [CatLog](https://play.google.com/store/apps/details?id=com.nolanlawson.logcat) or [aLogcat](https://play.google.com/store/apps/details?id=org.jtb.alogcat)
-
-**Note:** Your device needs to be rooted for this approach!
-
-## Development version :hammer:
-
-*   [APK (direct download)](https://download.nextcloud.com/android/dev/latest.apk)
-*   [F-Droid](https://f-droid.org/en/packages/com.nextcloud.android.beta/)
-
-## Known Problems and FAQs
-
-### Push notifications do not work on F-Droid editions
-
-Push Notifications are not currently supported in the F-Droid builds due to dependencies on Google Play services.
-
-## Remarks :scroll:
-
-Google Play and the Google Play logo are trademarks of Google Inc.
+See [SECURITY.md](SECURITY.md). Problems in the **Nextcloud server** itself should go to
+Nextcloud, not here.

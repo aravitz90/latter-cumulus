@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2024 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 version = 1
-SPDX-PackageName = "Nextcloud Android"
-SPDX-PackageSupplier = "Nextcloud Android team <android@nextcloud.com>"
-SPDX-PackageDownloadLocation = "https://github.com/nextcloud/android"
+SPDX-PackageName = "NCTV (unofficial Android TV fork of the Nextcloud Android app)"
+SPDX-PackageSupplier = "aravitz90 <https://github.com/aravitz90>"
+SPDX-PackageDownloadLocation = "https://github.com/aravitz90/nctv"
 
 [[annotations]]
 path = "gradle/wrapper/gradle-wrapper.jar"
@@ -35,11 +35,12 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Nextcloud GmbH and Nextcloud contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
+# NCTV: Nextcloud's trademarked icons were removed from this fork; these are NCTV's own.
 [[annotations]]
-path = ["app/src/**/res/mipmap-**dpi/ic_launcher.png", "app/src/**/ic_launcher-web.png", "src/**/fastlane/metadata/en-US/images/*.png",  "src/generic/fastlane/metadata/android/en-US/images/icon.png", "src/versionDev/fastlane/metadata/android/en-US/images/icon.png", "app/src/main/ic_launcher-web-round.png"]
+path = ["app/src/main/res/mipmap-**dpi/ic_launcher.png", "app/src/main/ic_launcher-web.png", "app/src/main/ic_launcher-web-round.png", "app/src/main/res/drawable-*/tv_banner.png", "fastlane/metadata/android/en-US/images/*.png", "fastlane/metadata/android/en-US/*.txt", "doc/nctv/*.png"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = "2017-2025 Nextcloud GmbH <https://nextcloud.com/trademarks/>"
-SPDX-License-Identifier = "LicenseRef-NextcloudTrademarks"
+SPDX-FileCopyrightText = "2026 aravitz90"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 [[annotations]]
 path = [".idea/**", "app/schemas/com.nextcloud.client.database.NextcloudDatabase/**.json", "app/screenshots/generic/debug/**.png", "app/src/main/res/values-**/strings.xml", "src/**/fastlane/metadata/**/*.txt", "src/versionDev/fastlane/metadata/android/**/changelogs/**.txt", "app/src/androidTest/assets/**", "app/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker", "app/src/**/google-services.json", "app/src/main/res/drawable-**dpi/checker_16_16.png", "app/src/main/res/raw/encryption_key_words.txt", "app/src/main/resources/ical4j.properties", "app/src/main/res/drawable-**dpi/apk.png", "app/src/main/res/drawable-**dpi/fdroid.png", "app/src/main/res/drawable-**dpi/playstore.png", "app/src/main/res/drawable-**dpi/background.png", "app/src/main/res/drawable-**dpi/background_nc18.png"]

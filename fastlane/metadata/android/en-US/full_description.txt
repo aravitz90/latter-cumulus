@@ -1,0 +1,13 @@
+NCTV brings your own Nextcloud server to the big screen. It is an unofficial, open-source fork of the Nextcloud Android app with screens made for Android TV and Google TV: everything works with the remote.
+
+• Home: rows of your newest photos, videos, music and documents, plus favourites
+• Files: every folder on your server
+• Photos with slideshow, PDFs page by page, text files
+• Videos and music stream straight from your server; videos resume where you left off; VLC is built in for formats the TV can't play
+• Sign in without typing a password with the remote: scan a QR code with your phone and approve it there (two-step sign-in and single sign-on work as usual), or sign in with the remote if you prefer
+• Several accounts, on one server or several, with easy switching
+• No ads, no tracking: your files go only between the TV and your server
+
+On a phone or tablet the same app works like the regular Nextcloud Android app.
+
+NCTV is not made or endorsed by Nextcloud GmbH. "Nextcloud" is a trademark of Nextcloud GmbH, used here only to say which servers this app works with.

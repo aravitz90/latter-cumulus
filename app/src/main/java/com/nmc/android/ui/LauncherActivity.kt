@@ -88,6 +88,13 @@ class LauncherActivity :
     }
 
     private fun openNextScreen() {
+        // TV: the TV layout decides for itself what comes first.
+        if (com.nextcloud.client.tv.TvMode.isTv(this)) {
+            startActivity(com.nextcloud.client.tv.TvStartActivity.next(this))
+            finish()
+            return
+        }
+
         val nextScreen = when {
             accountManager.user.isAnonymous -> AuthenticatorActivity::class.java
 
