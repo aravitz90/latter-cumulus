@@ -60,7 +60,7 @@ revoke the TV at any time under **Settings → Security** on your Nextcloud.
 
 ## Install
 
-There are no published releases yet. For now, build it yourself (below) and sideload the APK
+NCTV doesn't publish APKs. Everyone builds their own (below) and sideloads it onto the TV
 with `adb install`, or with a file manager on the TV.
 
 ## Build it yourself
@@ -85,7 +85,7 @@ The APK ends up in `app/build/outputs/apk/generic/debug/app-generic-debug.apk`.
   The `gplay`, `huawei`, `qa` and `versionDev` flavours are inherited from upstream and
   have not been looked at for NCTV.
 - The debug APK is large (about 320 MB) because it carries every processor type plus VLC.
-  A release build should be split per ABI (see the to-do list).
+  A release build split per processor type (ABI) is much smaller (see the to-do list).
 - Gradle **dependency verification** is on (`gradle/verification-metadata.xml`). When you
   add or update a dependency, regenerate it with
   `./gradlew --write-verification-metadata pgp,sha256 assembleGenericDebug` and check the diff.
@@ -156,13 +156,14 @@ Pull requests are welcome. Roughly in order:
 
 1. **Test end to end on a real server**: QR sign-in, sign-in with the remote (with and
    without 2FA), browsing, playback, the VLC fallback, multiple accounts, sign-out.
-2. **Release builds**: signing, ABI splits (`arm64-v8a`, `armeabi-v7a`, `x86_64`) to shrink
-   the APK, and NCTV's own version numbers (it still says 35.0.2 from upstream).
-3. **GitHub Actions**: build on every push and attach signed APKs to a GitHub Release on
-   each `v*` tag. Upstream's own workflows came along with the fork and are written for Nextcloud's
-   infrastructure. Review or delete them before enabling Actions.
-4. **F-Droid**: the store text is in `fastlane/metadata/android/en-US/`. Submit to
-   [fdroiddata](https://gitlab.com/fdroid/fdroiddata) once releases are tagged.
+2. **Smaller builds**: ABI splits (`arm64-v8a`, `armeabi-v7a`, `x86_64`) so a self-built
+   release APK is a sensible size, and NCTV's own version numbers (it still says 35.0.2 from upstream).
+3. **GitHub Actions** (optional): a build check on every push. Upstream's own workflows came
+   along with the fork and are written for Nextcloud's infrastructure. Review or delete them
+   before enabling Actions. NCTV doesn't publish APKs, so no release pipeline is planned.
+4. **F-Droid** (optional): the store text is in `fastlane/metadata/android/en-US/`. F-Droid
+   builds from source itself, so anyone who wants NCTV there can submit it to
+   [fdroiddata](https://gitlab.com/fdroid/fdroiddata).
 5. **Branding leftovers**: some phone screens and texts still say "Nextcloud". Where they
    mean the server that's fine. Where they mean this app, they should use `@string/app_name`.
 6. **Office documents** on the TV: Nextcloud Office or Collabora editing with a remote.
