@@ -18,7 +18,7 @@ NCTV puts your own Nextcloud on the big screen. It is a fork of the
 ## Get NCTV on your TV (no coding needed)
 
 NCTV doesn't hand out APKs. Instead, GitHub builds one for you, with your settings, for free.
-It takes about 5 minutes of clicking and 30–45 minutes of waiting.
+It takes about 5 minutes of clicking and about 10 minutes of waiting.
 
 **1. Make your own copy**
 
@@ -37,7 +37,7 @@ It takes about 5 minutes of clicking and 30–45 minutes of waiting.
    - **Server address** (optional): your Nextcloud's address, for example `cloud.example.com`.
      The TV then goes straight to the sign-in code, without typing the address with the remote.
 4. Click the green **Run workflow** button.
-5. Wait for the yellow dot to turn into a green tick (30–45 minutes). Refresh the page to check.
+5. Wait for the yellow dot to turn into a green tick (about 10 minutes). Refresh the page to check.
 6. Click the finished run. Under **Artifacts** at the bottom, click **nctv-…** to download
    a ZIP. Unzip it to get `nctv-….apk`.
 
