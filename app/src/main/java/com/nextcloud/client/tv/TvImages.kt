@@ -31,7 +31,7 @@ object TvImages {
     private const val BLANK_SPREAD = 10
 
     /* At most a few previews at a time: the server makes them on demand, and
-       a screenful of new ones must never take the NAS away from Plex. */
+       a screenful of new ones must not swamp a small home server. */
     private const val PREVIEWS_AT_ONCE = 3
     private val previewGate = Semaphore(PREVIEWS_AT_ONCE)
 

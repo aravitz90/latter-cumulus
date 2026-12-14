@@ -29,7 +29,7 @@ import androidx.tv.material3.Text
 import com.owncloud.android.R
 
 /**
- * "Sign aravitz out of this TV?" in the TV's own look. Cancel has the focus,
+ * "Sign alex out of this TV?" in the TV's own look. Cancel has the focus,
  * so a stray OK signs nobody out. Only this account leaves; its files stay
  * on the server, and any other account on the TV stays signed in.
  */

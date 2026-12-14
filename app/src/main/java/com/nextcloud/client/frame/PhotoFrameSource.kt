@@ -26,8 +26,8 @@ import java.security.MessageDigest
 
 /**
  * The photos for one use of [PhotoFrame], one after another in a shuffled
- * order. Each is fetched once, one at a time (never a burst at the NAS while
- * Plex plays), scaled to the screen and saved, so later rounds and a
+ * order. Each is fetched once, one at a time (never a burst of requests at the
+ * server), scaled to the screen and saved, so later rounds and a
  * screensaver with no network use the saved copy. Everything here blocks:
  * call it off the main thread.
  */

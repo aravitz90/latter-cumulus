@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: 2026 aravitz90
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# "Build my APK": builds NCTV with your own settings on GitHub's machines and gives
+# you the APK to download. Run it from your own fork: Actions -> Build my APK ->
+# Run workflow. See the README for the step-by-step.
+
+name: Build my APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      processor:
+        description: "Your TV's processor type. Not sure? Pick arm-32 (works on almost every TV)."
+        type: choice
+        default: arm-32
+        options:
+          - arm-32
+          - arm-64
+          - x86-64
+      server:
+        description: "Your Nextcloud server's address, filled in for you on the TV (optional), e.g. cloud.example.com"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-my-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check the settings
+        id: settings
+        env:
+          PROCESSOR: ${{ inputs.processor }}
+          SERVER: ${{ inputs.server }}
+          HAS_KEY: ${{ secrets.NCTV_KEYSTORE_BASE64 != '' }}
+        run: |
+          case "$PROCESSOR" in
+            arm-32) abi=armeabi-v7a ;;
+            arm-64) abi=arm64-v8a ;;
+            x86-64) abi=x86_64 ;;
+            *) echo "::error::Unknown processor type: $PROCESSOR"; exit 1 ;;
+          esac
+          server="$(printf '%s' "$SERVER" | tr -d '[:space:]')"
+          # Only what a web address can contain: no quotes, spaces or shell characters.
+          if [ -n "$server" ] && ! printf '%s' "$server" | grep -Eq '^(https?://)?[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$'; then
+            echo "::error::That server address doesn't look right: use something like cloud.example.com or https://example.com/nextcloud"
+            exit 1
+          fi
+          if [ "$HAS_KEY" = "true" ]; then kind=release; else kind=debug; fi
+          {
+            echo "abi=$abi"
+            echo "server=$server"
+            echo "kind=$kind"
+          } >> "$GITHUB_OUTPUT"
+          echo "Building for $abi ($kind), server: ${server:-none}"
+
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Make room on the build machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up the Android tools
+        run: |
+          . ./ndk.env
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-37" "build-tools;37.0.0" "ndk;$NDK_VERSION" "cmake;$CMAKE_VERSION" > /dev/null
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+      - name: Use your signing key (only if you added one)
+        if: steps.settings.outputs.kind == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.NCTV_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NCTV_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.NCTV_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.NCTV_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nctv.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/nctv.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } > keystore.properties
+
+      - name: Build the APK
+        env:
+          ABI: ${{ steps.settings.outputs.abi }}
+          SERVER: ${{ steps.settings.outputs.server }}
+          KIND: ${{ steps.settings.outputs.kind }}
+        run: |
+          task="assembleGeneric$( [ "$KIND" = release ] && echo Release || echo Debug )"
+          ./gradlew --no-daemon --no-configuration-cache -Pnctv.abi="$ABI" -Pnctv.server="$SERVER" "$task"
+          mkdir -p out
+          cp app/build/outputs/apk/generic/"$KIND"/*.apk "out/nctv-$ABI.apk"
+          ls -la out
+
+      - name: Remove the signing key from the build machine
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/nctv.jks"
+
+      - name: Your APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nctv-${{ steps.settings.outputs.abi }}-${{ steps.settings.outputs.kind }}
+          path: out/*.apk
+          retention-days: 14
+          if-no-files-found: error

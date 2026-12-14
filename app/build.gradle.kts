@@ -20,6 +20,24 @@ val shotTest = System.getenv("SHOT_TEST") == "true"
 val ciBuild = System.getenv("CI") == "true"
 val perfAnalysis = project.hasProperty("perfAnalysis")
 
+// NCTV: build for one kind of processor only, for a much smaller APK, e.g.
+// ./gradlew assembleGenericRelease -Pnctv.abi=armeabi-v7a  (see README, "Smaller APK")
+val nctvAbi = (project.findProperty("nctv.abi") as String?)?.trim().orEmpty()
+
+// NCTV: a server address to fill in on the TV's first screen, e.g. -Pnctv.server=cloud.example.com
+val nctvServer = (project.findProperty("nctv.server") as String?)?.trim().orEmpty().also {
+    require(it.isEmpty() || Regex("""^(https?://)?[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$""").matches(it)) {
+        "nctv.server doesn't look like a server address: $it"
+    }
+}
+
+// NCTV: your own signing key for release builds, read from keystore.properties in the
+// project folder (never committed; see .gitignore and README). Without it, release
+// builds come out unsigned.
+val nctvSigning = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { FileInputStream(file).use { load(it) } }
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -118,11 +136,16 @@ android {
         compileSdk = 37
 
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            if (nctvAbi.isNotEmpty()) {
+                abiFilters += nctvAbi.split(",").map { it.trim() }
+            } else {
+                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            }
         }
 
         buildConfigField("boolean", "CI", ciBuild.toString())
         buildConfigField("boolean", "RUNTIME_PERF_ANALYSIS", perfAnalysis.toString())
+        buildConfigField("String", "NCTV_SERVER", "\"$nctvServer\"")
 
         // arguments to be passed to functional tests
         testInstrumentationRunner = if (shotTest) "com.karumi.shot.ShotTestRunner"
@@ -140,9 +163,19 @@ android {
 
         flavorDimensions += "default"
 
+        nctvSigning?.let { props ->
+            signingConfigs.create("nctv") {
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+
         buildTypes {
             release {
                 buildConfigField("String", "NC_TEST_SERVER_DATA_STRING", "\"\"")
+                if (nctvSigning != null) signingConfig = signingConfigs.getByName("nctv")
             }
 
             debug {

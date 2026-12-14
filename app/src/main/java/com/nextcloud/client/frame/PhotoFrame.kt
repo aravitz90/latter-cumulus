@@ -21,7 +21,7 @@ import java.io.File
  * background: one photo, or the photos in one folder. Each use has its own
  * choice, kept on this device only, with the photos it has already shown
  * saved in the app's private storage so it works offline and does not ask
- * the NAS for the same photo twice.
+ * the server for the same photo twice.
  */
 object PhotoFrame {
 

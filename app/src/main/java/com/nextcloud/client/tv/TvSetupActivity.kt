@@ -55,6 +55,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.QRCodeWriter
+import com.owncloud.android.BuildConfig
 import com.owncloud.android.R
 import com.owncloud.android.lib.common.utils.Log_OC
 import kotlinx.coroutines.Dispatchers
@@ -96,10 +97,12 @@ class TvSetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        typed = intent.getStringExtra(EXTRA_SERVER) ?: lastServer(this)
+        val given = intent.getStringExtra(EXTRA_SERVER)
+        val preset = BuildConfig.NCTV_SERVER.takeIf { given == null && !adding && lastServer(this).isEmpty() }
+        typed = given ?: lastServer(this).ifEmpty { BuildConfig.NCTV_SERVER }
         setContent { TvTheme { SetupScreen() } }
-        // Back from "Sign in with the remote": straight back to the code for that server.
-        if (intent.getStringExtra(EXTRA_SERVER) != null) checkServer()
+        // Back from "Sign in with the remote", or an address built into this APK: straight to the code.
+        if (given != null || !preset.isNullOrEmpty()) checkServer()
     }
 
     override fun onDestroy() {

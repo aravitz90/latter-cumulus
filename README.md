@@ -15,6 +15,61 @@ NCTV puts your own Nextcloud on the big screen. It is a fork of the
 
 ![NCTV's first screen on a TV](doc/nctv/tv-setup.png)
 
+## Get NCTV on your TV (no coding needed)
+
+NCTV doesn't hand out APKs. Instead, GitHub builds one for you, with your settings, for free.
+It takes about 5 minutes of clicking and 30–45 minutes of waiting.
+
+**1. Make your own copy**
+
+1. Sign in to [GitHub](https://github.com) (a free account is fine).
+2. Open [github.com/aravitz90/nctv](https://github.com/aravitz90/nctv) and click **Fork**, then **Create fork**.
+
+**2. Build your APK**
+
+1. In your copy, open the **Actions** tab. The first time, click the green button
+   **I understand my workflows, go ahead and enable them**.
+2. On the left, click **Build my APK**, then **Run workflow** on the right.
+3. Fill in the small form:
+   - **TV's processor type**: leave it on **arm-32** if you're not sure. It works on almost every
+     Android TV and Google TV. Pick **arm-64** for an NVIDIA Shield or another 64-bit-only
+     device, or **x86-64** for the Android TV emulator on a PC.
+   - **Server address** (optional): your Nextcloud's address, for example `cloud.example.com`.
+     The TV then goes straight to the sign-in code, without typing the address with the remote.
+4. Click the green **Run workflow** button.
+5. Wait for the yellow dot to turn into a green tick (30–45 minutes). Refresh the page to check.
+6. Click the finished run. Under **Artifacts** at the bottom, click **nctv-…** to download
+   a ZIP. Unzip it to get `nctv-….apk`.
+
+**3. Put it on the TV**
+
+Pick whichever is easiest:
+
+- **USB stick**: copy the APK onto it, plug it into the TV and open it with a file manager app on the TV.
+- **Send Files to TV**: install the free *Send Files to TV* app on your phone and on the TV and
+  send the APK across.
+- **From a computer**: turn on *Developer options* and *USB/network debugging* on the TV, then run
+  `adb connect <TV's IP address>` and `adb install nctv-….apk`.
+
+The TV asks you to allow installing apps from that source. Say yes. NCTV then shows up with your
+other apps.
+
+**4. Sign in**
+
+Open NCTV, enter your server address (unless you filled it in above) and scan the code with
+your phone. You sign in on your phone, so you never type a password with the remote.
+
+**Updating later**: run **Build my APK** again. Before the first update, either uninstall NCTV
+from the TV first (it signs you out), or set up your own signing key once so updates install
+over the old version. See [Your own signing key](#your-own-signing-key-optional).
+
+> **Good to know:** your copy is public, like NCTV itself. Anyone can see its build runs,
+> including the server address you typed, and download the APK while GitHub keeps it (14 days).
+> The APK holds no password or account. If you'd rather not show your server address, leave
+> it blank and type it on the TV. A signing key you add as a secret stays hidden.
+
+---
+
 **Status: early, community-driven.** The first version builds and opens on an Android TV
 emulator. It has **not been tested end to end against a real server yet**. This is a
 starting point that others are welcome to pick up and finish. See [What's left to do](#whats-left-to-do).
@@ -58,12 +113,10 @@ revoke the TV at any time under **Settings → Security** on your Nextcloud.
 
 ---
 
-## Install
+## Build it on your own computer
 
-NCTV doesn't publish APKs. Everyone builds their own (below) and sideloads it onto the TV
-with `adb install`, or with a file manager on the TV.
-
-## Build it yourself
+Most people should use [Get NCTV on your TV](#get-nctv-on-your-tv-no-coding-needed) above.
+This section is for building on your own computer, for example to change the code.
 
 Requirements:
 
@@ -84,11 +137,61 @@ The APK ends up in `app/build/outputs/apk/generic/debug/app-generic-debug.apk`.
 - Build only the **`generic`** flavour. It has no Google services, the same as F-Droid.
   The `gplay`, `huawei`, `qa` and `versionDev` flavours are inherited from upstream and
   have not been looked at for NCTV.
-- The debug APK is large (about 320 MB) because it carries every processor type plus VLC.
-  A release build split per processor type (ABI) is much smaller (see the to-do list).
+- By default the APK carries every processor type plus VLC, so it is large (about 320 MB).
+  See [A smaller APK](#a-smaller-apk) below.
 - Gradle **dependency verification** is on (`gradle/verification-metadata.xml`). When you
   add or update a dependency, regenerate it with
   `./gradlew --write-verification-metadata pgp,sha256 assembleGenericDebug` and check the diff.
+
+### A smaller APK
+
+A TV needs only one processor type. Build just that one with `-Pnctv.abi=`:
+
+```sh
+./gradlew assembleGenericDebug -Pnctv.abi=armeabi-v7a   # most TVs (also runs on 64-bit ARM)
+./gradlew assembleGenericDebug -Pnctv.abi=arm64-v8a     # 64-bit ARM, e.g. NVIDIA Shield
+./gradlew assembleGenericDebug -Pnctv.abi=x86_64        # the Android TV emulator
+```
+
+That takes the APK from about 320 MB to about 145 MB. A **release** build
+(`./gradlew assembleGenericRelease -Pnctv.abi=armeabi-v7a`) is about 125 MB. A release APK
+must be signed before a TV will install it, so set up a signing key first (next section).
+
+To fill in your server address ahead of time, add `-Pnctv.server=cloud.example.com`.
+
+### Your own signing key (optional)
+
+Android installs an update over the old app only when both were signed with the same key.
+With your own key, updates keep you signed in. Without one, uninstall NCTV before each update.
+
+Make the key once (`keytool` comes with Java) and keep the file and passwords safe:
+
+```sh
+keytool -genkeypair -v -keystore nctv.jks -alias nctv -keyalg RSA -keysize 4096 -validity 10000
+```
+
+**On your computer**: put `nctv.jks` in the project folder and create `keystore.properties` next
+to it (both are ignored by Git, so they never get committed):
+
+```properties
+storeFile=nctv.jks
+storePassword=your password
+keyAlias=nctv
+keyPassword=your password
+```
+
+**With Build my APK on GitHub**: in your copy, open **Settings → Secrets and variables → Actions**
+and add these four **repository secrets**:
+
+| Name | Value |
+| --- | --- |
+| `NCTV_KEYSTORE_BASE64` | the key file as text. On Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("nctv.jks")) \| Set-Clipboard`, then paste. On Mac or Linux: `base64 -i nctv.jks \| pbcopy` or `base64 -w0 nctv.jks` |
+| `NCTV_KEYSTORE_PASSWORD` | the key file's password |
+| `NCTV_KEY_ALIAS` | `nctv` |
+| `NCTV_KEY_PASSWORD` | the key's password (the same one, unless you chose another) |
+
+From then on **Build my APK** makes a smaller, signed release APK. Secrets stay in your copy:
+GitHub hides them in the build log, and forks of your copy don't get them.
 
 ### Try it on an emulator
 
@@ -156,11 +259,11 @@ Pull requests are welcome. Roughly in order:
 
 1. **Test end to end on a real server**: QR sign-in, sign-in with the remote (with and
    without 2FA), browsing, playback, the VLC fallback, multiple accounts, sign-out.
-2. **Smaller builds**: ABI splits (`arm64-v8a`, `armeabi-v7a`, `x86_64`) so a self-built
-   release APK is a sensible size, and NCTV's own version numbers (it still says 35.0.2 from upstream).
-3. **GitHub Actions** (optional): a build check on every push. Upstream's own workflows came
-   along with the fork and are written for Nextcloud's infrastructure. Review or delete them
-   before enabling Actions. NCTV doesn't publish APKs, so no release pipeline is planned.
+2. **Version numbers**: NCTV still says 35.0.2, from upstream. It needs its own.
+3. **A build check on pull requests** (optional). NCTV's only workflow is
+   `.github/workflows/build-my-apk.yml`, which people run by hand. Upstream's workflows were
+   removed, since they were written for Nextcloud's own infrastructure. NCTV doesn't
+   publish APKs, so no release pipeline is planned.
 4. **F-Droid** (optional): the store text is in `fastlane/metadata/android/en-US/`. F-Droid
    builds from source itself, so anyone who wants NCTV there can submit it to
    [fdroiddata](https://gitlab.com/fdroid/fdroiddata).

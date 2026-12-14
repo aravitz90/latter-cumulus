@@ -51,7 +51,7 @@ import javax.inject.Inject
 
 /**
  * Videos and music on the TV. Files stream straight from the server, never
- * converted on the server, so the NAS does no more work than sending the file.
+ * converted, so the server does no more work than sending the file.
  *
  * Android's own player goes first. If the TV can't decode a file (an old
  * codec, DTS sound and the like), the same file is played with VLC instead.
