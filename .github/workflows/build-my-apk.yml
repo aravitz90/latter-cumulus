@@ -80,9 +80,9 @@ jobs:
       - name: Set up the Android tools
         run: |
           . ./ndk.env
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
-            "platforms;android-37" "build-tools;37.0.0" "ndk;$NDK_VERSION" "cmake;$CMAKE_VERSION" > /dev/null
+            "platforms;android-37.0" "build-tools;37.0.0" "ndk;$NDK_VERSION" "cmake;$CMAKE_VERSION" > /dev/null
           echo "sdk.dir=$ANDROID_HOME" > local.properties
 
       - name: Use your signing key (only if you added one)
