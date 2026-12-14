@@ -456,6 +456,33 @@
             android:exported="true"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
+        <!-- Photos as the screensaver (TV and phone) and as the phone's background. -->
+        <service
+            android:name="com.nextcloud.client.frame.PhotoFrameDream"
+            android:exported="true"
+            android:label="@string/frame_screensaver_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/photo_frame_dream" />
+        </service>
+        <service
+            android:name="com.nextcloud.client.frame.PhotoFrameWallpaper"
+            android:exported="true"
+            android:label="@string/frame_background_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/photo_frame_wallpaper" />
+        </service>
+
         <provider
             android:name=".providers.FileContentProvider"
             android:authorities="@string/authority"

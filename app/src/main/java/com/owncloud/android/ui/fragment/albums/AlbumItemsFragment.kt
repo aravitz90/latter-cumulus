@@ -934,6 +934,8 @@ class AlbumItemsFragment :
             R.id.action_download_file,
             R.id.action_export_file,
             R.id.action_set_as_wallpaper,
+            R.id.action_photo_frame_screensaver,
+            R.id.action_photo_frame_background,
             R.id.action_send_file,
             R.id.action_send_share_file,
             R.id.action_see_details,

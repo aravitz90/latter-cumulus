@@ -429,7 +429,7 @@ class TvViewerActivity : BaseActivity() {
                     if (busy || ready == null) return@TvButton
                     busy = true
                     scope.launch {
-                        openWithAnotherApp(ready, file)
+                        openWithAnotherApp(this@TvViewerActivity, ready, file)
                         busy = false
                     }
                 },
@@ -437,26 +437,6 @@ class TvViewerActivity : BaseActivity() {
             ) {
                 Text(stringResource(if (busy) R.string.tv_downloading else R.string.tv_open_with))
             }
-        }
-    }
-
-    /* Copies the file to the app's private cache and hands it over through the
-       app's own FileProvider, read-only, to whichever app the person picks. */
-    private suspend fun openWithAnotherApp(client: NextcloudClient, file: OCFile) {
-        val target = File(File(cacheDir, SHARE_DIR), file.fileName)
-        val ok = withContext(Dispatchers.IO) { TvImages.download(client, file, target) }
-        if (!ok) {
-            Toast.makeText(this, R.string.tv_could_not_load, Toast.LENGTH_LONG).show()
-            return
-        }
-        val uri = FileProvider.getUriForFile(this, getString(R.string.file_provider_authority), target)
-        val view = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, file.mimeType?.takeIf { it.contains('/') } ?: "*/*")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            startActivity(Intent.createChooser(view, getString(R.string.tv_open_with)))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.tv_cannot_open, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -473,7 +453,6 @@ class TvViewerActivity : BaseActivity() {
 
     companion object {
         private const val VIEW_DIR = "tv-view"
-        private const val SHARE_DIR = "attachments/tv"
         private const val SLIDE_MILLIS = 6000L
         private const val OVERLAY_MILLIS = 3500L
         private const val MAX_TEXT_BYTES = 2L * 1024 * 1024

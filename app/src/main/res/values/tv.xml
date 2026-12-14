@@ -112,4 +112,19 @@
     <string name="tv_help_privacy">Your files stay on your own Nextcloud server. The TV streams them from there and keeps only a small, temporary cache.\n\nThe app sends nothing anywhere else: no ads, no tracking, no analytics.</string>
     <string name="tv_help_contact_title">Getting help</string>
     <string name="tv_help_contact">NCTV is an unofficial, open-source app for Nextcloud servers, not made or endorsed by Nextcloud GmbH.\n\nSomething not working, or have an idea? Open an issue at github.com/aravitz90/nctv and say which TV you have.</string>
+
+    <!-- Hold OK on a file or folder: the options box. -->
+    <string name="tv_option_folder">Folder</string>
+    <string name="tv_option_changed">Changed %1$s</string>
+    <string name="tv_option_favorite">Add to favorites</string>
+    <string name="tv_option_unfavorite">Remove from favorites</string>
+    <string name="tv_option_favorited">Added to favorites</string>
+    <string name="tv_option_unfavorited">Removed from favorites</string>
+    <string name="tv_option_rename">Rename</string>
+    <string name="tv_option_renamed">Renamed</string>
+    <string name="tv_option_delete">Delete</string>
+    <string name="tv_option_delete_ask">Delete %1$s?</string>
+    <string name="tv_option_delete_note">It goes to Nextcloud\'s deleted files, where it can be restored for a while.</string>
+    <string name="tv_option_deleted">Deleted</string>
+    <string name="tv_option_failed">That didn\'t work. Check the connection and try again.</string>
 </resources>

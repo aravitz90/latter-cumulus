@@ -170,6 +170,7 @@ public class FileMenuFilter {
         filterEncrypt(toHide, endToEndEncryptionEnabled);
         filterUnsetEncrypted(toHide, endToEndEncryptionEnabled);
         filterSetPictureAs(toHide);
+        filterPhotoFrame(toHide);
         filterStream(toHide);
         filterAddToAlbum(toHide);
         filterLock(toHide, fileLockingEnabled);
@@ -280,6 +281,16 @@ public class FileMenuFilter {
     private void filterSetPictureAs(List<Integer> toHide) {
         if (!isSingleImage() || MimeTypeUtil.isSVG(files.iterator().next())) {
             toHide.add(R.id.action_set_as_wallpaper);
+        }
+    }
+
+    /* One photo or one folder can be the screensaver or the background. */
+    private void filterPhotoFrame(List<Integer> toHide) {
+        if (!isSingleSelection()
+            || files.iterator().next().isOfflineOperation()
+            || !com.nextcloud.client.frame.PhotoFrame.INSTANCE.canUse(files.iterator().next())) {
+            toHide.add(R.id.action_photo_frame_screensaver);
+            toHide.add(R.id.action_photo_frame_background);
         }
     }
 

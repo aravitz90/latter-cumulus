@@ -123,10 +123,17 @@ fun TvThumbnail(file: OCFile, widthPx: Int, heightPx: Int, modifier: Modifier = 
 
 /** One file as a card: picture on top, name under it. OK opens it. */
 @Composable
-fun TvFileCard(file: OCFile, onClick: () -> Unit, modifier: Modifier = Modifier, shape: TvCardShape = cardShapeFor(file)) {
+fun TvFileCard(
+    file: OCFile,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shape: TvCardShape = cardShapeFor(file),
+    onLongClick: (() -> Unit)? = null
+) {
     Column(modifier.width(shape.width)) {
         Card(
             onClick = onClick,
+            onLongClick = onLongClick,
             scale = TvCardFocus.scale(),
             border = TvCardFocus.border(),
             glow = TvCardFocus.glow(),
@@ -149,11 +156,17 @@ fun TvFileCard(file: OCFile, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 /** A titled row of cards, as on the home screen. */
 @Composable
-fun TvShelfRow(title: String, load: TvLoad<List<OCFile>>, onOpen: (OCFile, List<OCFile>) -> Unit, onRetry: () -> Unit) {
+fun TvShelfRow(
+    title: String,
+    load: TvLoad<List<OCFile>>,
+    onOpen: (OCFile, List<OCFile>) -> Unit,
+    onRetry: () -> Unit,
+    here: FocusRequester = remember { FocusRequester() },
+    onHold: ((OCFile, List<OCFile>) -> Unit)? = null
+) {
     // After Try again the button stays (saying Loading) until the row arrives,
     // then the remote moves onto the row, so it is never left with nothing to stand on.
     var retrying by remember { mutableStateOf(false) }
-    val here = remember { FocusRequester() }
     LaunchedEffect(load) {
         if (retrying && load !is TvLoad.Loading) {
             retrying = false
@@ -192,7 +205,7 @@ fun TvShelfRow(title: String, load: TvLoad<List<OCFile>>, onOpen: (OCFile, List<
                     modifier = Modifier.focusRequester(here).focusRestorer()
                 ) {
                     items(load.items, key = { it.remotePath }) { file ->
-                        TvFileCard(file, onClick = { onOpen(file, load.items) })
+                        TvFileCard(file, onClick = { onOpen(file, load.items) }, onLongClick = onHold?.let { { it(file, load.items) } })
                     }
                 }
             }

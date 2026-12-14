@@ -33,6 +33,8 @@
     <item name="action_encrypted" type="id"/>
     <item name="action_unset_encrypted" type="id"/>
     <item name="action_set_as_wallpaper" type="id"/>
+    <item name="action_photo_frame_screensaver" type="id"/>
+    <item name="action_photo_frame_background" type="id"/>
     <item name="action_remove_file" type="id"/>
     <item name="action_pin_to_homescreen" type="id"/>
     <item name="action_retry" type="id"/>

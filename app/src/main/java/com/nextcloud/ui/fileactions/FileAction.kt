@@ -54,6 +54,14 @@ enum class FileAction(
     STREAM_MEDIA(R.id.action_stream_media, R.string.stream, R.drawable.ic_play_arrow),
     SET_AS_WALLPAPER(R.id.action_set_as_wallpaper, R.string.set_picture_as, R.drawable.ic_wallpaper),
 
+    // A photo or folder as the screensaver or the phone's background
+    PHOTO_FRAME_SCREENSAVER(
+        R.id.action_photo_frame_screensaver,
+        R.string.frame_use_screensaver,
+        R.drawable.ic_image_outline
+    ),
+    PHOTO_FRAME_BACKGROUND(R.id.action_photo_frame_background, R.string.frame_use_background, R.drawable.ic_wallpaper),
+
     // Encryption
     SET_ENCRYPTED(R.id.action_encrypted, R.string.encrypted, R.drawable.ic_encrypt),
     UNSET_ENCRYPTED(R.id.action_unset_encrypted, R.string.unset_encrypted, R.drawable.ic_decrypt),
@@ -110,6 +118,8 @@ enum class FileAction(
                     SET_ENCRYPTED,
                     UNSET_ENCRYPTED,
                     SET_AS_WALLPAPER,
+                    PHOTO_FRAME_SCREENSAVER,
+                    PHOTO_FRAME_BACKGROUND,
                     PIN_TO_HOMESCREEN,
                     RETRY
                 )
@@ -129,7 +139,10 @@ enum class FileAction(
                 R.id.action_move_or_copy,
                 R.id.action_favorite,
                 R.id.action_unset_favorite,
-                R.id.action_pin_to_homescreen
+                R.id.action_pin_to_homescreen,
+                // Chosen from the file list only
+                R.id.action_photo_frame_screensaver,
+                R.id.action_photo_frame_background
             )
 
             if (file != null) {
@@ -149,7 +162,9 @@ enum class FileAction(
                 R.id.action_move_or_copy,
                 R.id.action_stream_media,
                 R.id.action_send_share_file,
-                R.id.action_pin_to_homescreen
+                R.id.action_pin_to_homescreen,
+                R.id.action_photo_frame_screensaver,
+                R.id.action_photo_frame_background
             )
 
             if (file?.isFolder == true) {

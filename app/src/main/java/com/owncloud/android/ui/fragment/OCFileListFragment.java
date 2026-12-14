@@ -1357,6 +1357,18 @@ public class OCFileListFragment extends ExtendedListFragment implements
             } else if (itemId == R.id.action_set_as_wallpaper) {
                 mContainerActivity.getFileOperationsHelper().setPictureAs(singleFile, getView());
                 return true;
+            } else if (itemId == R.id.action_photo_frame_screensaver || itemId == R.id.action_photo_frame_background) {
+                if (mActiveActionMode != null) {
+                    mActiveActionMode.finish();
+                }
+                com.nextcloud.client.frame.PhotoFrameChooser.INSTANCE.choose(
+                    requireActivity(),
+                    itemId == R.id.action_photo_frame_screensaver
+                        ? com.nextcloud.client.frame.PhotoFrame.Use.SCREENSAVER
+                        : com.nextcloud.client.frame.PhotoFrame.Use.BACKGROUND,
+                    accountManager.getUser(),
+                    singleFile);
+                return true;
             } else if (itemId == R.id.action_encrypted) {
                 mContainerActivity.getFileOperationsHelper().toggleEncryption(singleFile, true);
                 return true;

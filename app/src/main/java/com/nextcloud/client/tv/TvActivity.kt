@@ -78,6 +78,13 @@ import com.nextcloud.client.jobs.BackgroundJobManager
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import android.widget.Toast
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.nextcloud.client.frame.PhotoFrame
+import com.nextcloud.client.frame.PhotoFrameChooser
+import com.owncloud.android.lib.resources.files.ToggleFavoriteRemoteOperation
+import com.owncloud.android.operations.RemoveFileOperation
+import com.owncloud.android.operations.RenameFileOperation
 
 /**
  * The app on a TV: a menu down the left, rows of the newest photos, videos,
@@ -104,6 +111,11 @@ class TvActivity : BaseActivity() {
     private var folder by mutableStateOf<TvLoad<List<OCFile>>>(TvLoad.Loading)
     private var signOutAsk by mutableStateOf<com.nextcloud.client.account.User?>(null)
     private var signingOut by mutableStateOf(false)
+    /* The file or folder OK was held on, with the list it's in, for its options box. */
+    private var fileOptions by mutableStateOf<Pair<OCFile, List<OCFile>>?>(null)
+    private var renameAsk by mutableStateOf<OCFile?>(null)
+    private var deleteAsk by mutableStateOf<OCFile?>(null)
+    private var screensaverName by mutableStateOf<String?>(null)
 
     @Inject
     lateinit var backgroundJobManager: BackgroundJobManager
@@ -120,6 +132,11 @@ class TvActivity : BaseActivity() {
         setContent { TvTheme(client) { Shell() } }
         lifecycleScope.launch { client = clientRepository.getNextcloudClient() }
         loadHome()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshScreensaverName()
     }
 
     // region Loading
@@ -212,6 +229,98 @@ class TvActivity : BaseActivity() {
         startActivity(Intent(this, TvViewerActivity::class.java))
     }
 
+    /* The phone's file menu, cut to what makes sense with a remote. */
+    private fun optionsFor(file: OCFile, list: List<OCFile>): List<TvFileOption> {
+        fun option(label: Int, run: () -> Unit) = TvFileOption(getString(label)) {
+            fileOptions = null
+            run()
+        }
+        // Server permission letters: N = may rename, D = may delete. No letters known yet means the phone's default: allowed.
+        val rights = file.permissions
+        val canRename = !file.isEncrypted && (rights == null || 'N' in rights)
+        val canDelete = !file.isEncrypted && (rights == null || 'D' in rights)
+        return buildList {
+            add(option(R.string.frame_tv_open) { open(file, list) })
+            if (!file.isFolder) {
+                add(option(R.string.tv_open_with) { openElsewhere(file) })
+            }
+            add(
+                option(if (file.isFavorite) R.string.tv_option_unfavorite else R.string.tv_option_favorite) {
+                    favorite(file, !file.isFavorite)
+                }
+            )
+            if (PhotoFrame.canUse(file)) add(option(R.string.frame_tv_ask_yes) { useAsScreensaver(file) })
+            if (canRename) add(option(R.string.tv_option_rename) { renameAsk = file })
+            if (canDelete) add(option(R.string.tv_option_delete) { deleteAsk = file })
+        }
+    }
+
+    private fun openElsewhere(file: OCFile) {
+        val ready = client ?: return
+        Toast.makeText(this, R.string.tv_downloading, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch { openWithAnotherApp(this@TvActivity, ready, file) }
+    }
+
+    private fun favorite(file: OCFile, on: Boolean) {
+        val me = user.orElse(null) ?: return
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                val result = ToggleFavoriteRemoteOperation(on, file.remotePath).execute(me, this@TvActivity)
+                if (result.isSuccess) {
+                    storageManager.getFileByPath(file.remotePath)?.let {
+                        it.isFavorite = on
+                        storageManager.saveFile(it)
+                    }
+                }
+                result.isSuccess
+            }
+            if (ok) file.isFavorite = on
+            done(ok, if (on) R.string.tv_option_favorited else R.string.tv_option_unfavorited)
+        }
+    }
+
+    private fun rename(file: OCFile, name: String) {
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                RenameFileOperation(file.remotePath, name, storageManager).execute(this@TvActivity).isSuccess
+            }
+            done(ok, R.string.tv_option_renamed)
+        }
+    }
+
+    private fun delete(file: OCFile) {
+        val me = user.orElse(null) ?: return
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                RemoveFileOperation(file, false, me, false, this@TvActivity, storageManager).execute(this@TvActivity).isSuccess
+            }
+            done(ok, R.string.tv_option_deleted)
+        }
+    }
+
+    /* After a change: say so, then show the screen again as it now is. */
+    private fun done(ok: Boolean, said: Int) {
+        Toast.makeText(this, if (ok) said else R.string.tv_option_failed, Toast.LENGTH_SHORT).show()
+        if (!ok) return
+        when (section) {
+            Section.FILES -> loadFolder(folderPath)
+            Section.HOME -> loadHome()
+            else -> show(section)
+        }
+        if (section != Section.HOME) loadHome()
+    }
+
+    private fun useAsScreensaver(file: OCFile) {
+        val me = user.orElse(null) ?: return
+        PhotoFrameChooser.choose(this, PhotoFrame.Use.SCREENSAVER, me, file)
+        refreshScreensaverName()
+    }
+
+    private fun refreshScreensaverName() {
+        val choice = PhotoFrame.choice(this, PhotoFrame.Use.SCREENSAVER)
+        screensaverName = choice?.let { it.name.ifEmpty { getString(R.string.tv_all_files) } }
+    }
+
     // endregion
 
     // region Screens
@@ -227,6 +336,34 @@ class TvActivity : BaseActivity() {
                     signOut(leaving)
                 },
                 onDismiss = { signOutAsk = null }
+            )
+        }
+        fileOptions?.let { (picked, list) ->
+            TvFileOptionsDialog(
+                name = picked.fileName.ifEmpty { getString(R.string.tv_all_files) },
+                details = tvFileDetails(this, picked),
+                options = optionsFor(picked, list),
+                onDismiss = { fileOptions = null }
+            )
+        }
+        renameAsk?.let { picked ->
+            TvRenameDialog(
+                current = picked.fileName,
+                onRename = { name ->
+                    renameAsk = null
+                    rename(picked, name)
+                },
+                onDismiss = { renameAsk = null }
+            )
+        }
+        deleteAsk?.let { picked ->
+            TvDeleteDialog(
+                name = picked.fileName,
+                onDelete = {
+                    deleteAsk = null
+                    delete(picked)
+                },
+                onDismiss = { deleteAsk = null }
             )
         }
         val drawer = rememberDrawerState(DrawerValue.Closed)
@@ -360,6 +497,8 @@ class TvActivity : BaseActivity() {
         val settled = HOME_ROWS.all { home[it] != null && home[it] !is TvLoad.Loading }
         var rowsFocused by remember { mutableStateOf(false) }
         val pressesWhenShown = remember { keyPresses }
+        val list = rememberLazyListState()
+        val rowFocus = remember { HOME_ROWS.associateWith { FocusRequester() } }
         LaunchedEffect(settled) {
             if (!settled) return@LaunchedEffect
             withFrameNanos { }
@@ -367,7 +506,20 @@ class TvActivity : BaseActivity() {
             // The menu only keeps the remote if someone went there on purpose; while the
             // rows load it is just the one thing on screen that can hold it.
             val untouched = keyPresses == pressesWhenShown
-            if (!rowsFocused && (!menuHasFocus || untouched)) runCatching { rows.requestFocus() }
+            // Whichever row loaded first took the remote while the others were still loading
+            // (a second row could, leaving Home scrolled with the first heading cut off). Nobody
+            // has pressed anything yet, so start at the top: the first row that has something.
+            val first = HOME_ROWS.firstOrNull { (home[it] as? TvLoad.Done)?.items?.isNotEmpty() == true }
+            if (untouched && first != null) {
+                // Back to the top first: a row scrolled out of sight is not there to focus.
+                list.scrollToItem(0)
+                withFrameNanos { }
+                runCatching { rowFocus.getValue(first).requestFocus() }
+                withFrameNanos { }
+                list.scrollToItem(0)
+            } else if (!rowsFocused && (!menuHasFocus || untouched)) {
+                runCatching { rows.requestFocus() }
+            }
         }
         Box(
             Modifier
@@ -378,6 +530,7 @@ class TvActivity : BaseActivity() {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(TvSpacing.rowGap),
                 contentPadding = PaddingValues(top = 27.dp, bottom = 40.dp),
+                state = list,
                 modifier = Modifier.fillMaxSize().focusRequester(rows).onFocusChanged { rowsFocused = it.hasFocus }
             ) {
                 HOME_ROWS.forEach { shelf ->
@@ -386,7 +539,9 @@ class TvActivity : BaseActivity() {
                             title = stringResource(rowTitle(shelf)),
                             load = home[shelf] ?: TvLoad.Loading,
                             onOpen = ::open,
-                            onRetry = { loadShelf(home, shelf, HOME_ROW_SIZE) }
+                            onRetry = { loadShelf(home, shelf, HOME_ROW_SIZE) },
+                            here = rowFocus.getValue(shelf),
+                            onHold = { file, list -> fileOptions = file to list }
                         )
                     }
                 }
@@ -461,7 +616,12 @@ class TvActivity : BaseActivity() {
                     modifier = Modifier.fillMaxSize().focusRestorer()
                 ) {
                     items(load.items, key = { it.remotePath }) { file ->
-                        TvFileCard(file, onClick = { open(file, load.items) }, shape = shape ?: TvCardShape.WIDE)
+                        TvFileCard(
+                            file,
+                            onClick = { open(file, load.items) },
+                            shape = shape ?: TvCardShape.WIDE,
+                            onLongClick = { fileOptions = file to load.items }
+                        )
                     }
                 }
             }
@@ -510,6 +670,21 @@ class TvActivity : BaseActivity() {
                     everyone.filter { !it.nameEquals(current) }.forEach { other ->
                         TvOutlinedButton(onClick = { switchTo(other) }) { Text(other.accountName) }
                     }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                val chosen = screensaverName
+                Text(
+                    if (chosen != null) {
+                        stringResource(R.string.frame_tv_setting, chosen)
+                    } else {
+                        stringResource(R.string.frame_tv_setting_none)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                TvOutlinedButton(onClick = { PhotoFrameChooser.openScreensaverSettings(this@TvActivity) }) {
+                    Text(stringResource(R.string.frame_tv_open_settings))
                 }
             }
             Text(

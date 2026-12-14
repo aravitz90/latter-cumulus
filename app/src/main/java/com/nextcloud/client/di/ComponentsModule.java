@@ -355,6 +355,12 @@ abstract class ComponentsModule {
     abstract DashboardWidgetService dashboardWidgetService();
 
     @ContributesAndroidInjector
+    abstract com.nextcloud.client.frame.PhotoFrameDream photoFrameDream();
+
+    @ContributesAndroidInjector
+    abstract com.nextcloud.client.frame.PhotoFrameWallpaper photoFrameWallpaper();
+
+    @ContributesAndroidInjector
     abstract PreviewPdfFragment previewPDFFragment();
 
     @ContributesAndroidInjector

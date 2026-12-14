@@ -98,6 +98,9 @@ class AccountRemovalWork(
         // remove pending account removal
         arbitraryDataProvider.deleteKeyForAccount(user.accountName, ManageAccountsActivity.PENDING_FOR_REMOVAL)
 
+        // Its screensaver/background photos leave with it
+        com.nextcloud.client.frame.PhotoFrame.forgetAccount(context, user.accountName)
+
         // remove synced folders set for account
         removeSyncedFolders(context, user, clock)
 
