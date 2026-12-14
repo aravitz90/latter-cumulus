@@ -2,11 +2,12 @@
  ~ SPDX-FileCopyrightText: 2026 aravitz90
  ~ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# NCTV: an Android TV app for Nextcloud servers
+# NCTV: the Nextcloud Android app, with a TV interface
 
-NCTV puts your own Nextcloud on the big screen. It is a fork of the
-[Nextcloud Android app](https://github.com/nextcloud/android) with screens added for
-**Android TV and Google TV**, made to be used with a remote.
+NCTV is the [Nextcloud Android app](https://github.com/nextcloud/android) with a full
+**Android TV and Google TV** interface added, made to be used with a remote. Because it is
+the same app underneath, the same APK also installs on your **phone or tablet**, where it works
+like the normal Nextcloud app.
 
 > **NCTV is unofficial.** It is not made, endorsed or supported by Nextcloud GmbH.
 > "Nextcloud" and the Nextcloud logo are trademarks of Nextcloud GmbH. This project

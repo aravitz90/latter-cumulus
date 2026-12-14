@@ -1,1 +1,1 @@
-Unofficial Android TV app for Nextcloud servers: photos, videos, music, files.
+Unofficial Nextcloud Android app with a TV interface. Runs on TVs and phones.
