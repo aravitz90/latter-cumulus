@@ -2,29 +2,32 @@
  ~ SPDX-FileCopyrightText: 2026 aravitz90
  ~ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
-# NCTV: the Nextcloud Android app, with a TV interface
+# Latter Cumulus: the Nextcloud Android app, with a TV interface
 
-NCTV is the [Nextcloud Android app](https://github.com/nextcloud/android) with a full
+Latter Cumulus is the [Nextcloud Android app](https://github.com/nextcloud/android) with a full
 **Android TV and Google TV** interface added, made to be used with a remote. Because it is
 the same app underneath, the same APK also installs on your **phone or tablet**, where it works
 like the normal Nextcloud app.
 
-> **NCTV is unofficial.** It is not made, endorsed or supported by Nextcloud GmbH.
+> **Latter Cumulus is unofficial.** It is not made, endorsed or supported by Nextcloud GmbH.
 > "Nextcloud" and the Nextcloud logo are trademarks of Nextcloud GmbH. This project
 > uses the name only to say which servers the app works with. It does not use the logo.
 > See [Trademarks](#trademarks).
 
-![NCTV's first screen on a TV](doc/nctv/tv-setup.png)
+> **Used to be called NCTV.** The app ID (`io.github.aravitz90.nctv`), the build options (`-Pnctv.…`)
+> and the `NCTV_…` signing secrets keep the old name, so installed apps can still be updated.
 
-## Get NCTV on your TV (no coding needed)
+![Latter Cumulus's first screen on a TV](doc/latter-cumulus/tv-setup.png)
 
-NCTV doesn't hand out APKs. Instead, GitHub builds one for you, with your settings, for free.
+## Get Latter Cumulus on your TV (no coding needed)
+
+Latter Cumulus doesn't hand out APKs. Instead, GitHub builds one for you, with your settings, for free.
 It takes about 5 minutes of clicking and about 10 minutes of waiting.
 
 **1. Make your own copy**
 
 1. Sign in to [GitHub](https://github.com) (a free account is fine).
-2. Open [github.com/aravitz90/nctv](https://github.com/aravitz90/nctv) and click **Fork**, then **Create fork**.
+2. Open [github.com/aravitz90/latter-cumulus](https://github.com/aravitz90/latter-cumulus) and click **Fork**, then **Create fork**.
 
 **2. Build your APK**
 
@@ -39,8 +42,8 @@ It takes about 5 minutes of clicking and about 10 minutes of waiting.
      The TV then goes straight to the sign-in code, without typing the address with the remote.
 4. Click the green **Run workflow** button.
 5. Wait for the yellow dot to turn into a green tick (about 10 minutes). Refresh the page to check.
-6. Click the finished run. Under **Artifacts** at the bottom, click **nctv-…** to download
-   a ZIP. Unzip it to get `nctv-….apk`.
+6. Click the finished run. Under **Artifacts** at the bottom, click **latter-cumulus-…** to download
+   a ZIP. Unzip it to get `latter-cumulus-….apk`.
 
 **3. Put it on the TV**
 
@@ -50,21 +53,21 @@ Pick whichever is easiest:
 - **Send Files to TV**: install the free *Send Files to TV* app on your phone and on the TV and
   send the APK across.
 - **From a computer**: turn on *Developer options* and *USB/network debugging* on the TV, then run
-  `adb connect <TV's IP address>` and `adb install nctv-….apk`.
+  `adb connect <TV's IP address>` and `adb install latter-cumulus-….apk`.
 
-The TV asks you to allow installing apps from that source. Say yes. NCTV then shows up with your
+The TV asks you to allow installing apps from that source. Say yes. Latter Cumulus then shows up with your
 other apps.
 
 **4. Sign in**
 
-Open NCTV, enter your server address (unless you filled it in above) and scan the code with
+Open Latter Cumulus, enter your server address (unless you filled it in above) and scan the code with
 your phone. You sign in on your phone, so you never type a password with the remote.
 
-**Updating later**: run **Build my APK** again. Before the first update, either uninstall NCTV
+**Updating later**: run **Build my APK** again. Before the first update, either uninstall Latter Cumulus
 from the TV first (it signs you out), or set up your own signing key once so updates install
 over the old version. See [Your own signing key](#your-own-signing-key-optional).
 
-> **Good to know:** your copy is public, like NCTV itself. Anyone can see its build runs,
+> **Good to know:** your copy is public, like Latter Cumulus itself. Anyone can see its build runs,
 > including the server address you typed, and download the APK while GitHub keeps it (14 days).
 > The APK holds no password or account. If you'd rather not show your server address, leave
 > it blank and type it on the TV. A signing key you add as a secret stays hidden.
@@ -79,7 +82,7 @@ starting point that others are welcome to pick up and finish. See [What's left t
 
 ## What it does
 
-On a TV (any Android TV / Google TV device), NCTV opens its own TV layout:
+On a TV (any Android TV / Google TV device), Latter Cumulus opens its own TV layout:
 
 - **Home**: rows of your newest photos, videos, music and documents, plus favourites.
   These come from the server's own search.
@@ -116,7 +119,7 @@ revoke the TV at any time under **Settings → Security** on your Nextcloud.
 
 ## Build it on your own computer
 
-Most people should use [Get NCTV on your TV](#get-nctv-on-your-tv-no-coding-needed) above.
+Most people should use [Get Latter Cumulus on your TV](#get-latter-cumulus-on-your-tv-no-coding-needed) above.
 This section is for building on your own computer, for example to change the code.
 
 Requirements:
@@ -126,9 +129,9 @@ Requirements:
 - About 10 GB of free disk space, and an internet connection the first time (Gradle downloads dependencies)
 
 ```sh
-git clone https://github.com/aravitz90/nctv.git
-cd nctv
-git checkout tv                    # the NCTV branch
+git clone https://github.com/aravitz90/latter-cumulus.git
+cd latter-cumulus
+git checkout tv                    # the Latter Cumulus branch
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ./gradlew assembleGenericDebug     # Windows: gradlew.bat assembleGenericDebug
 ```
@@ -137,7 +140,7 @@ The APK ends up in `app/build/outputs/apk/generic/debug/app-generic-debug.apk`.
 
 - Build only the **`generic`** flavour. It has no Google services, the same as F-Droid.
   The `gplay`, `huawei`, `qa` and `versionDev` flavours are inherited from upstream and
-  have not been looked at for NCTV.
+  have not been looked at for Latter Cumulus.
 - By default the APK carries every processor type plus VLC, so it is large (about 320 MB).
   See [A smaller APK](#a-smaller-apk) below.
 - Gradle **dependency verification** is on (`gradle/verification-metadata.xml`). When you
@@ -163,7 +166,7 @@ To fill in your server address ahead of time, add `-Pnctv.server=cloud.example.c
 ### Your own signing key (optional)
 
 Android installs an update over the old app only when both were signed with the same key.
-With your own key, updates keep you signed in. Without one, uninstall NCTV before each update.
+With your own key, updates keep you signed in. Without one, uninstall Latter Cumulus before each update.
 
 Make the key once (`keytool` comes with Java) and keep the file and passwords safe:
 
@@ -212,7 +215,7 @@ From the emulator, your computer is `http://10.0.2.2:8080`.
 
 ## Where things are
 
-Everything NCTV adds sits in its own places, so merging new upstream releases stays easy.
+Everything Latter Cumulus adds sits in its own places, so merging new upstream releases stays easy.
 
 | Path | What |
 |---|---|
@@ -260,25 +263,25 @@ Pull requests are welcome. Roughly in order:
 
 1. **Test end to end on a real server**: QR sign-in, sign-in with the remote (with and
    without 2FA), browsing, playback, the VLC fallback, multiple accounts, sign-out.
-2. **Version numbers**: NCTV still says 35.0.2, from upstream. It needs its own.
-3. **A build check on pull requests** (optional). NCTV's only workflow is
+2. **Version numbers**: Latter Cumulus still says 35.0.2, from upstream. It needs its own.
+3. **A build check on pull requests** (optional). Latter Cumulus's only workflow is
    `.github/workflows/build-my-apk.yml`, which people run by hand. Upstream's workflows were
-   removed, since they were written for Nextcloud's own infrastructure. NCTV doesn't
+   removed, since they were written for Nextcloud's own infrastructure. Latter Cumulus doesn't
    publish APKs, so no release pipeline is planned.
 4. **F-Droid** (optional): the store text is in `fastlane/metadata/android/en-US/`. F-Droid
-   builds from source itself, so anyone who wants NCTV there can submit it to
+   builds from source itself, so anyone who wants Latter Cumulus there can submit it to
    [fdroiddata](https://gitlab.com/fdroid/fdroiddata).
 5. **Branding leftovers**: some phone screens and texts still say "Nextcloud". Where they
    mean the server that's fine. Where they mean this app, they should use `@string/app_name`.
 6. **Office documents** on the TV: Nextcloud Office or Collabora editing with a remote.
 7. **Translations**: TV strings are English only (`res/values/tv.xml`).
-8. Phone-to-TV hand-off using the phone app (scan the TV's code in NCTV on a phone and grant
+8. Phone-to-TV hand-off using the phone app (scan the TV's code in Latter Cumulus on a phone and grant
    in one tap). Vanilla Nextcloud has no relay for this, so it needs a design that adds
    no server-side pieces.
 
 ## Licence
 
-NCTV is free software under the **GNU Affero General Public License v3.0 or later**
+Latter Cumulus is free software under the **GNU Affero General Public License v3.0 or later**
 ([LICENSES/AGPL-3.0-or-later.txt](LICENSES/AGPL-3.0-or-later.txt)), the same as the
 Nextcloud Android app it is built on. Some inherited upstream files are
 "AGPL-3.0-or-later OR GPL-2.0-only" or carry other licences. Every file states its own
@@ -303,7 +306,7 @@ If you distribute a modified version, the AGPL requires you to offer its source 
 "Nextcloud" is a registered trademark of Nextcloud GmbH. Under Nextcloud's
 [trademark guidelines](https://nextcloud.com/trademarks/), client apps may not put
 "Nextcloud" in their name or use the Nextcloud logo, and must say clearly that they are
-not the official client. That is why this app is called **NCTV**, has its own icon, and
+not the official client. That is why this app is called **Latter Cumulus**, has its own icon, and
 says it is unofficial. All of Nextcloud's trademarked logo files were removed from this fork.
 Please keep it that way in forks and pull requests.
 

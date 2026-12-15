@@ -1,4 +1,4 @@
-NCTV is an unofficial, open-source version of the Nextcloud Android app with a full Android TV and Google TV interface added: everything on the TV works with the remote. Because it is the same app underneath, it also installs on your phone or tablet, where it works like the normal Nextcloud app.
+Latter Cumulus is an unofficial, open-source version of the Nextcloud Android app with a full Android TV and Google TV interface added: everything on the TV works with the remote. Because it is the same app underneath, it also installs on your phone or tablet, where it works like the normal Nextcloud app.
 
 • Home: rows of your newest photos, videos, music and documents, plus favourites
 • Files: every folder on your server
@@ -10,4 +10,4 @@ NCTV is an unofficial, open-source version of the Nextcloud Android app with a f
 
 On a phone or tablet the same app works like the regular Nextcloud Android app.
 
-NCTV is not made or endorsed by Nextcloud GmbH. "Nextcloud" is a trademark of Nextcloud GmbH, used here only to say which servers this app works with.
+Latter Cumulus is not made or endorsed by Nextcloud GmbH. "Nextcloud" is a trademark of Nextcloud GmbH, used here only to say which servers this app works with.

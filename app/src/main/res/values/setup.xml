@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ NCTV - Android TV app for Nextcloud servers, built on the Nextcloud Android client
+  ~ Latter Cumulus - Android TV app for Nextcloud servers, built on the Nextcloud Android client
   ~ (an unofficial fork; not made or endorsed by Nextcloud GmbH)
   ~
   ~ SPDX-FileCopyrightText: 2019-2024 Nextcloud GmbH and Nextcloud contributors
@@ -12,7 +12,7 @@
     <bool name="dev_version_direct_download_enabled">false</bool>
 
     <!-- App name  and other strings-->
-    <string name="app_name">NCTV</string>
+    <string name="app_name">Latter Cumulus</string>
     <string name="account_type">io.github.aravitz90.nctv</string>     <!-- better if was a domain name; but changing it now would require migrate accounts when the app is updated -->
     <string name="authority">io.github.aravitz90.nctv</string>    <!-- better if was the app package with ".provider" appended ; it identifies the provider -->
     <string name="users_and_groups_search_authority">io.github.aravitz90.nctv.providers.UsersAndGroupsSearchProvider</string>
@@ -23,10 +23,10 @@
     <string name="db_file">nctv.db</string>
     <string name="db_name">nctv</string>
     <string name="data_folder">nctv</string>
-    <string name="default_display_name_for_root_folder">NCTV</string>
+    <string name="default_display_name_for_root_folder">Latter Cumulus</string>
     <string name="nextcloud_user_agent">Mozilla/5.0 (Android) Nextcloud-android/%1$s%2$s</string>
     <string name="office_user_agent">Mozilla/5.0 (Android %1$s) Mobile Nextcloud-android/%2$s</string>
-    <string name="name_for_branded_user_agent">NCTV</string>
+    <string name="name_for_branded_user_agent">Latter Cumulus</string>
 
     <!-- URLs and flags related -->
     <bool name="show_server_url_input">true</bool>
@@ -86,18 +86,18 @@
     <bool name="show_hidden_files_enabled">true</bool>
     <bool name="davdroid_integration_enabled">true</bool>
     <bool name="help_enabled">true</bool>
-    <string name="url_help">https://github.com/aravitz90/nctv/issues</string>
+    <string name="url_help">https://github.com/aravitz90/latter-cumulus/issues</string>
     <bool name="privacy_enabled">true</bool>
     <string name="privacy_url">https://nextcloud.com/privacy</string>
     <bool name="imprint_enabled">false</bool>
     <bool name="recommend_enabled">true</bool>
     <bool name="logger_enabled">false</bool>
     <bool name="sourcecode_enabled">true</bool>
-    <string name="sourcecode_url" translatable="false">https://github.com/aravitz90/nctv</string>
+    <string name="sourcecode_url" translatable="false">https://github.com/aravitz90/latter-cumulus</string>
     <bool name="license_enabled">true</bool>
     <string name="license_url" translatable="false">https://www.gnu.org/licenses/gpl-2.0.html</string>
     <string name="url_imprint"></string>
-    <string name="url_app_download">"https://github.com/aravitz90/nctv/releases"</string>
+    <string name="url_app_download">"https://github.com/aravitz90/latter-cumulus/releases"</string>
     <string name="url_server_install">https://nextcloud.com/install</string>
 
     <!-- synced folder light; if enabled: move to setting & global upload settings -->

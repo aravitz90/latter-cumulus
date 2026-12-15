@@ -20,18 +20,18 @@ val shotTest = System.getenv("SHOT_TEST") == "true"
 val ciBuild = System.getenv("CI") == "true"
 val perfAnalysis = project.hasProperty("perfAnalysis")
 
-// NCTV: build for one kind of processor only, for a much smaller APK, e.g.
+// Latter Cumulus: build for one kind of processor only, for a much smaller APK, e.g.
 // ./gradlew assembleGenericRelease -Pnctv.abi=armeabi-v7a  (see README, "Smaller APK")
 val nctvAbi = (project.findProperty("nctv.abi") as String?)?.trim().orEmpty()
 
-// NCTV: a server address to fill in on the TV's first screen, e.g. -Pnctv.server=cloud.example.com
+// Latter Cumulus: a server address to fill in on the TV's first screen, e.g. -Pnctv.server=cloud.example.com
 val nctvServer = (project.findProperty("nctv.server") as String?)?.trim().orEmpty().also {
     require(it.isEmpty() || Regex("""^(https?://)?[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$""").matches(it)) {
         "nctv.server doesn't look like a server address: $it"
     }
 }
 
-// NCTV: your own signing key for release builds, read from keystore.properties in the
+// Latter Cumulus: your own signing key for release builds, read from keystore.properties in the
 // project folder (never committed; see .gitignore and README). Without it, release
 // builds come out unsigned.
 val nctvSigning = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->

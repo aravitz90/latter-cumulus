@@ -1,5 +1,5 @@
 /*
- * NCTV - Android TV app for Nextcloud servers, built on the Nextcloud Android client
+ * Latter Cumulus - Android TV app for Nextcloud servers, built on the Nextcloud Android client
  *
  * SPDX-FileCopyrightText: 2026 Ravitz Computers
  * SPDX-FileCopyrightText: 2026 aravitz90

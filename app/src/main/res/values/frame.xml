@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ NCTV - Android TV app for Nextcloud servers, built on the Nextcloud Android client
+  ~ Latter Cumulus - Android TV app for Nextcloud servers, built on the Nextcloud Android client
   ~
   ~ SPDX-FileCopyrightText: 2026 Ravitz Computers
   ~ SPDX-FileCopyrightText: 2026 aravitz90
@@ -8,8 +8,8 @@
 -->
 <resources>
     <!-- Names the device shows in its screensaver and background pickers. -->
-    <string name="frame_screensaver_name">NCTV Photos</string>
-    <string name="frame_background_name">NCTV Photos</string>
+    <string name="frame_screensaver_name">Latter Cumulus Photos</string>
+    <string name="frame_background_name">Latter Cumulus Photos</string>
     <string name="frame_background_about">A photo or folder from your Nextcloud as your background.</string>
 
     <!-- File menu (phone) and Files (TV). -->
@@ -18,14 +18,14 @@
     <string name="frame_all_files">All files</string>
 
     <string name="frame_screensaver_set">Screensaver: %1$s</string>
-    <string name="frame_screensaver_pick">Screensaver: %1$s. Now pick NCTV Photos as the screensaver.</string>
+    <string name="frame_screensaver_pick">Screensaver: %1$s. Now pick Latter Cumulus Photos as the screensaver.</string>
     <string name="frame_background_set">Background: %1$s</string>
     <string name="frame_no_screensaver_settings">This device has no screensaver settings to open.</string>
     <string name="frame_no_background_picker">This device can\'t change its background from here.</string>
 
     <!-- Shown by the screensaver itself. -->
-    <string name="frame_nothing_chosen">No photos chosen yet. In NCTV, pick a photo or folder and choose Use as screensaver.</string>
-    <string name="frame_folder_empty">This folder has no photos in it. In NCTV, pick another photo or folder.</string>
+    <string name="frame_nothing_chosen">No photos chosen yet. In Latter Cumulus, pick a photo or folder and choose Use as screensaver.</string>
+    <string name="frame_folder_empty">This folder has no photos in it. In Latter Cumulus, pick another photo or folder.</string>
     <string name="frame_no_photos">No photos to show right now. They\'ll appear once your Nextcloud can be reached.</string>
 
     <!-- TV Settings and the hold-OK options. -->

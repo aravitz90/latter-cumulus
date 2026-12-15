@@ -1,5 +1,5 @@
 /*
- * NCTV - Android TV app for Nextcloud servers, built on the Nextcloud Android client
+ * Latter Cumulus - Android TV app for Nextcloud servers, built on the Nextcloud Android client
  *
  * SPDX-FileCopyrightText: 2026 aravitz90
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -130,7 +130,7 @@ object TvLoginFlow {
         return if (server.isEmpty() || user.isEmpty() || password.isEmpty()) null else SignIn(server, user, password)
     }
 
-    /** How the app password is named in the account's Security settings, e.g. "NCTV (Living room TV)". */
+    /** How the app password is named in the account's Security settings, e.g. "Latter Cumulus (Living room TV)". */
     fun clientName(context: Context): String {
         val device = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
             ?.takeIf { it.isNotBlank() } ?: Build.MODEL

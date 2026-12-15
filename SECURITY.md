@@ -4,17 +4,17 @@
 -->
 # Security Policy
 
-NCTV is an unofficial, community-maintained fork of the Nextcloud Android app.
+Latter Cumulus is an unofficial, community-maintained fork of the Nextcloud Android app.
 
-## Reporting a vulnerability in NCTV
+## Reporting a vulnerability in Latter Cumulus
 
 Please **don't open a public issue**. Report it privately through GitHub instead:
-**Security → Report a vulnerability** on https://github.com/aravitz90/nctv.
+**Security → Report a vulnerability** on https://github.com/aravitz90/latter-cumulus.
 
 Include what you found, how to reproduce it, and which version or commit you used.
 This is a volunteer project, so there is no bug bounty and no guaranteed response time.
 
-## Not NCTV's
+## Not Latter Cumulus's
 
 - Vulnerabilities in the **Nextcloud server** or in code inherited unchanged from the
   official **Nextcloud Android app** should go to Nextcloud: https://hackerone.com/nextcloud

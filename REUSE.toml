@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2024 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 version = 1
-SPDX-PackageName = "NCTV (unofficial Android TV fork of the Nextcloud Android app)"
+SPDX-PackageName = "Latter Cumulus (unofficial Android TV fork of the Nextcloud Android app)"
 SPDX-PackageSupplier = "aravitz90 <https://github.com/aravitz90>"
-SPDX-PackageDownloadLocation = "https://github.com/aravitz90/nctv"
+SPDX-PackageDownloadLocation = "https://github.com/aravitz90/latter-cumulus"
 
 [[annotations]]
 path = "gradle/wrapper/gradle-wrapper.jar"
@@ -35,9 +35,9 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Nextcloud GmbH and Nextcloud contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
-# NCTV: Nextcloud's trademarked icons were removed from this fork; these are NCTV's own.
+# Latter Cumulus: Nextcloud's trademarked icons were removed from this fork; these are Latter Cumulus's own.
 [[annotations]]
-path = ["app/src/main/res/mipmap-**dpi/ic_launcher.png", "app/src/main/ic_launcher-web.png", "app/src/main/ic_launcher-web-round.png", "app/src/main/res/drawable-*/tv_banner.png", "fastlane/metadata/android/en-US/images/*.png", "fastlane/metadata/android/en-US/*.txt", "doc/nctv/*.png"]
+path = ["app/src/main/res/mipmap-**dpi/ic_launcher.png", "app/src/main/ic_launcher-web.png", "app/src/main/ic_launcher-web-round.png", "app/src/main/res/drawable-*/tv_banner.png", "fastlane/metadata/android/en-US/images/*.png", "fastlane/metadata/android/en-US/*.txt", "doc/latter-cumulus/*.png"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 aravitz90"
 SPDX-License-Identifier = "AGPL-3.0-or-later"

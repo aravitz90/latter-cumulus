@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ~ NCTV - Android TV app for Nextcloud servers, built on the Nextcloud Android client
+  ~ Latter Cumulus - Android TV app for Nextcloud servers, built on the Nextcloud Android client
   ~
   ~ SPDX-FileCopyrightText: 2026 Ravitz Computers
   ~ SPDX-FileCopyrightText: 2026 aravitz90
@@ -52,8 +52,8 @@
     <string name="tv_signed_in_as">Signed in as %1$s</string>
     <string name="tv_switch_account">Also on this TV:</string>
     <string name="tv_help">Help</string>
-    <string name="tv_version">NCTV %1$s</string>
-    <string name="tv_privacy">NCTV is an unofficial, open-source app, not made or endorsed by Nextcloud GmbH. Your files go only between this TV and your own server.</string>
+    <string name="tv_version">Latter Cumulus %1$s</string>
+    <string name="tv_privacy">Latter Cumulus is an unofficial, open-source app, not made or endorsed by Nextcloud GmbH. Your files go only between this TV and your own server.</string>
     <string name="tv_sign_out">Sign out of this TV</string>
     <string name="tv_sign_out_title">Sign %1$s out of this TV?</string>
     <string name="tv_sign_out_explain">Your files stay on your server. To use this account here again, sign in again.</string>
@@ -111,7 +111,7 @@
     <string name="tv_help_privacy_title">Privacy</string>
     <string name="tv_help_privacy">Your files stay on your own Nextcloud server. The TV streams them from there and keeps only a small, temporary cache.\n\nThe app sends nothing anywhere else: no ads, no tracking, no analytics.</string>
     <string name="tv_help_contact_title">Getting help</string>
-    <string name="tv_help_contact">NCTV is an unofficial, open-source app for Nextcloud servers, not made or endorsed by Nextcloud GmbH.\n\nSomething not working, or have an idea? Open an issue at github.com/aravitz90/nctv and say which TV you have.</string>
+    <string name="tv_help_contact">Latter Cumulus is an unofficial, open-source app for Nextcloud servers, not made or endorsed by Nextcloud GmbH.\n\nSomething not working, or have an idea? Open an issue at github.com/aravitz90/latter-cumulus and say which TV you have.</string>
 
     <!-- Hold OK on a file or folder: the options box. -->
     <string name="tv_option_folder">Folder</string>
