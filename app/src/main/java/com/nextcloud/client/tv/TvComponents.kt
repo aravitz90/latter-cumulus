@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,7 +62,10 @@ import kotlinx.coroutines.withContext
 sealed interface TvLoad<out T> {
     data object Loading : TvLoad<Nothing>
     data object Failed : TvLoad<Nothing>
-    data class Done<T>(val items: T) : TvLoad<T>
+
+    /* Not a data class: two records of one file count as equal even after a rename, so
+       a list compared by its contents looked unchanged and kept showing the old name. */
+    class Done<T>(val items: T) : TvLoad<T>
 }
 
 /** Card sizes: wide for videos, folders and documents, square for photos and music. */
@@ -162,7 +166,9 @@ fun TvShelfRow(
     onOpen: (OCFile, List<OCFile>) -> Unit,
     onRetry: () -> Unit,
     here: FocusRequester = remember { FocusRequester() },
-    onHold: ((OCFile, List<OCFile>) -> Unit)? = null
+    onHold: ((OCFile, List<OCFile>) -> Unit)? = null,
+    landOn: String? = null,
+    onLanded: () -> Unit = {}
 ) {
     // After Try again the button stays (saying Loading) until the row arrives,
     // then the remote moves onto the row, so it is never left with nothing to stand on.
@@ -199,13 +205,22 @@ fun TvShelfRow(
             is TvLoad.Done -> if (load.items.isEmpty()) {
                 TvNote(stringResource(R.string.tv_nothing_here), Modifier.padding(start = 48.dp).height(60.dp))
             } else {
+                val state = rememberLazyListState()
+                val lander = rememberTvLander(
+                    landOn,
+                    load.items,
+                    isShown = { at -> state.layoutInfo.visibleItemsInfo.any { it.index == at } },
+                    scrollTo = { state.scrollToItem(it) },
+                    onLanded = onLanded
+                )
                 LazyRow(
+                    state = state,
                     horizontalArrangement = Arrangement.spacedBy(TvSpacing.cardGap),
                     contentPadding = PaddingValues(horizontal = 48.dp, vertical = 12.dp),
                     modifier = Modifier.focusRequester(here).focusRestorer()
                 ) {
                     items(load.items, key = { it.remotePath }) { file ->
-                        TvFileCard(file, onClick = { onOpen(file, load.items) }, onLongClick = onHold?.let { { it(file, load.items) } })
+                        TvFileCard(file, onClick = { onOpen(file, load.items) }, modifier = lander.modifierFor(file.remotePath), onLongClick = onHold?.let { { it(file, load.items) } })
                     }
                 }
             }

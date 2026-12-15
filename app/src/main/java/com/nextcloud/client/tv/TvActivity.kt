@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +74,9 @@ import com.owncloud.android.datamodel.OCFile
 import com.owncloud.android.lib.common.utils.Log_OC
 import com.owncloud.android.ui.activity.BaseActivity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import androidx.compose.runtime.key
+import androidx.compose.foundation.layout.Spacer
 import javax.inject.Inject
 import com.nextcloud.client.jobs.BackgroundJobManager
 import kotlinx.coroutines.launch
@@ -113,8 +117,11 @@ class TvActivity : BaseActivity() {
     private var signingOut by mutableStateOf(false)
     /* The file or folder OK was held on, with the list it's in, for its options box. */
     private var fileOptions by mutableStateOf<Pair<OCFile, List<OCFile>>?>(null)
-    private var renameAsk by mutableStateOf<OCFile?>(null)
-    private var deleteAsk by mutableStateOf<OCFile?>(null)
+    private var landing by mutableStateOf<TvLanding?>(null)
+    /* The folder on its way, once it has taken long enough to say so. */
+    private var folderWaiting by mutableStateOf(false)
+    private var renameAsk by mutableStateOf<Pair<OCFile, List<OCFile>>?>(null)
+    private var deleteAsk by mutableStateOf<Pair<OCFile, List<OCFile>>?>(null)
     private var screensaverName by mutableStateOf<String?>(null)
 
     @Inject
@@ -141,11 +148,11 @@ class TvActivity : BaseActivity() {
 
     // region Loading
 
-    private fun loadHome() {
-        HOME_ROWS.forEach { loadShelf(home, it, HOME_ROW_SIZE) }
+    private fun loadHome(change: Change? = null) {
+        HOME_ROWS.forEach { loadShelf(home, it, HOME_ROW_SIZE, change?.takeIf { held -> held.place == it }) }
     }
 
-    private fun loadShelf(into: MutableMap<TvLibrary.Shelf, TvLoad<List<OCFile>>>, shelf: TvLibrary.Shelf, limit: Int) {
+    private fun loadShelf(into: MutableMap<TvLibrary.Shelf, TvLoad<List<OCFile>>>, shelf: TvLibrary.Shelf, limit: Int, change: Change? = null) {
         val user = user.orElse(null) ?: return
         val capability = capabilities.orElse(null)
         if (capability == null) {
@@ -154,7 +161,7 @@ class TvActivity : BaseActivity() {
         }
         if (into[shelf] !is TvLoad.Done) into[shelf] = TvLoad.Loading
         lifecycleScope.launch {
-            into[shelf] = withContext(Dispatchers.IO) {
+            val next = withContext(Dispatchers.IO) {
                 // One quiet second try: a row that hits a passing network hiccup (the
                 // server busy for a moment) should not leave "Try again" on Home.
                 var result: TvLoad<List<OCFile>> = TvLoad.Failed
@@ -169,14 +176,43 @@ class TvActivity : BaseActivity() {
                 }
                 result
             }
+            land(change, next)
+            into[shelf] = next
         }
     }
 
-    private fun loadFolder(path: String) {
+    /* What the remote was on when a file was changed, to find its place in the new list. */
+    private class Change(val place: Any, val path: String, val renamedTo: String?, val before: List<String>, val presses: Int)
+
+    /* Called just before the new list is shown. Someone who has moved on meanwhile is left alone. */
+    private fun land(change: Change?, next: TvLoad<List<OCFile>>) {
+        if (change == null || change.presses != keyPresses || next !is TvLoad.Done) return
+        landing = TvLanding.afterChange(change.before, change.path, change.renamedTo, next.items.map { it.remotePath })
+            ?.let { TvLanding(change.place, it) }
+    }
+
+    private var folderJob: Job? = null
+    private var folderNext = OCFile.ROOT_PATH
+
+    /* A folder already on screen stays there until the next one is ready: taking its
+       cards away first left the remote with nothing to be on, and it went to a button
+       or the side menu. */
+    private fun loadFolder(path: String, change: Change? = null, keepShowing: Boolean = section == Section.FILES) {
         val user = user.orElse(null) ?: return
-        folderPath = path
-        folder = TvLoad.Loading
-        lifecycleScope.launch {
+        // A folder opened right after a change to a file: reloading the old one would cancel it.
+        if (change != null && folderJob?.isActive == true && folderNext != path) return
+        folderJob?.cancel()
+        folderNext = path
+        folderWaiting = false
+        if (!keepShowing || folder !is TvLoad.Done) {
+            folderPath = path
+            folder = TvLoad.Loading
+        }
+        folderJob = lifecycleScope.launch {
+            val slow = launch {
+                delay(FOLDER_SLOW_MS)
+                folderWaiting = true
+            }
             val next = withContext(Dispatchers.IO) {
                 try {
                     TvLoad.Done(TvLibrary.folder(this@TvActivity, user, storageManager, path))
@@ -185,16 +221,25 @@ class TvActivity : BaseActivity() {
                     TvLoad.Failed
                 }
             }
-            if (folderPath == path) folder = next
+            slow.cancel()
+            folderWaiting = false
+            if (change != null) {
+                land(change, next)
+            } else if (next is TvLoad.Done && section == Section.FILES && !menuHasFocus) {
+                landing = TvLanding.afterOpening(folderPath, next.items.map { it.remotePath })?.let { TvLanding(Section.FILES, it) }
+            }
+            folderPath = path
+            folder = next
         }
     }
 
-    private fun show(next: Section) {
+    private fun show(next: Section, change: Change? = null) {
+        if (change == null) landing = null
         section = next
         when (next) {
-            Section.PHOTOS -> loadShelf(library, TvLibrary.Shelf.PHOTOS, GRID_SIZE)
-            Section.VIDEOS -> loadShelf(library, TvLibrary.Shelf.VIDEOS, GRID_SIZE)
-            Section.MUSIC -> loadShelf(library, TvLibrary.Shelf.MUSIC, GRID_SIZE)
+            Section.PHOTOS -> loadShelf(library, TvLibrary.Shelf.PHOTOS, GRID_SIZE, change)
+            Section.VIDEOS -> loadShelf(library, TvLibrary.Shelf.VIDEOS, GRID_SIZE, change)
+            Section.MUSIC -> loadShelf(library, TvLibrary.Shelf.MUSIC, GRID_SIZE, change)
             Section.FILES -> if (folder !is TvLoad.Done) loadFolder(folderPath)
             else -> Unit
         }
@@ -209,8 +254,9 @@ class TvActivity : BaseActivity() {
         val kind = TvFileKinds.of(file.mimeType, file.remotePath, file.isFolder, office)
         when (kind) {
             TvFileKinds.Kind.FOLDER -> {
+                val alreadyThere = section == Section.FILES
                 section = Section.FILES
-                loadFolder(file.remotePath)
+                loadFolder(file.remotePath, keepShowing = alreadyThere)
             }
             TvFileKinds.Kind.IMAGE -> {
                 TvQueue.set(row.filter { TvFileKinds.of(it.mimeType, it.remotePath) == kind }, file)
@@ -246,12 +292,12 @@ class TvActivity : BaseActivity() {
             }
             add(
                 option(if (file.isFavorite) R.string.tv_option_unfavorite else R.string.tv_option_favorite) {
-                    favorite(file, !file.isFavorite)
+                    favorite(file, list, !file.isFavorite)
                 }
             )
             if (PhotoFrame.canUse(file)) add(option(R.string.frame_tv_ask_yes) { useAsScreensaver(file) })
-            if (canRename) add(option(R.string.tv_option_rename) { renameAsk = file })
-            if (canDelete) add(option(R.string.tv_option_delete) { deleteAsk = file })
+            if (canRename) add(option(R.string.tv_option_rename) { renameAsk = file to list })
+            if (canDelete) add(option(R.string.tv_option_delete) { deleteAsk = file to list })
         }
     }
 
@@ -261,8 +307,9 @@ class TvActivity : BaseActivity() {
         lifecycleScope.launch { openWithAnotherApp(this@TvActivity, ready, file) }
     }
 
-    private fun favorite(file: OCFile, on: Boolean) {
+    private fun favorite(file: OCFile, list: List<OCFile>, on: Boolean) {
         val me = user.orElse(null) ?: return
+        val change = change(file, list)
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 val result = ToggleFavoriteRemoteOperation(on, file.remotePath).execute(me, this@TvActivity)
@@ -275,37 +322,48 @@ class TvActivity : BaseActivity() {
                 result.isSuccess
             }
             if (ok) file.isFavorite = on
-            done(ok, if (on) R.string.tv_option_favorited else R.string.tv_option_unfavorited)
+            done(ok, if (on) R.string.tv_option_favorited else R.string.tv_option_unfavorited, change)
         }
     }
 
-    private fun rename(file: OCFile, name: String) {
+    private fun rename(file: OCFile, list: List<OCFile>, name: String) {
+        val change = change(file, list, parentOf(file.remotePath) + name + if (file.isFolder) "/" else "")
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 RenameFileOperation(file.remotePath, name, storageManager).execute(this@TvActivity).isSuccess
             }
-            done(ok, R.string.tv_option_renamed)
+            done(ok, R.string.tv_option_renamed, change)
         }
     }
 
-    private fun delete(file: OCFile) {
+    private fun delete(file: OCFile, list: List<OCFile>) {
         val me = user.orElse(null) ?: return
+        val change = change(file, list)
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 RemoveFileOperation(file, false, me, false, this@TvActivity, storageManager).execute(this@TvActivity).isSuccess
             }
-            done(ok, R.string.tv_option_deleted)
+            done(ok, R.string.tv_option_deleted, change)
         }
     }
 
-    /* After a change: say so, then show the screen again as it now is. */
-    private fun done(ok: Boolean, said: Int) {
+    private fun change(file: OCFile, list: List<OCFile>, renamedTo: String? = null) = Change(
+        place = heldIn.takeIf { section == Section.HOME } ?: section,
+        path = file.remotePath,
+        renamedTo = renamedTo,
+        before = list.map { it.remotePath },
+        presses = keyPresses
+    )
+
+    /* After a change: say so, then show the screen again as it now is, with the remote
+       still on that file, or on the next one when it is gone. */
+    private fun done(ok: Boolean, said: Int, change: Change) {
         Toast.makeText(this, if (ok) said else R.string.tv_option_failed, Toast.LENGTH_SHORT).show()
         if (!ok) return
         when (section) {
-            Section.FILES -> loadFolder(folderPath)
-            Section.HOME -> loadHome()
-            else -> show(section)
+            Section.FILES -> loadFolder(folderPath, change)
+            Section.HOME -> loadHome(change)
+            else -> show(section, change)
         }
         if (section != Section.HOME) loadHome()
     }
@@ -346,22 +404,22 @@ class TvActivity : BaseActivity() {
                 onDismiss = { fileOptions = null }
             )
         }
-        renameAsk?.let { picked ->
+        renameAsk?.let { (picked, list) ->
             TvRenameDialog(
                 current = picked.fileName,
                 onRename = { name ->
                     renameAsk = null
-                    rename(picked, name)
+                    rename(picked, list, name)
                 },
                 onDismiss = { renameAsk = null }
             )
         }
-        deleteAsk?.let { picked ->
+        deleteAsk?.let { (picked, list) ->
             TvDeleteDialog(
                 name = picked.fileName,
                 onDelete = {
                     deleteAsk = null
-                    delete(picked)
+                    delete(picked, list)
                 },
                 onDismiss = { deleteAsk = null }
             )
@@ -473,6 +531,8 @@ class TvActivity : BaseActivity() {
             withFrameNanos { }
             withFrameNanos { }
             val started = SystemClock.uptimeMillis()
+            // A new list that knows which card the remote belongs on puts it there itself.
+            while (landing != null && SystemClock.uptimeMillis() - started < FOCUS_TRY_MS) delay(LANDING_CHECK_MS)
             while (!contentHasFocus && SystemClock.uptimeMillis() - started < FOCUS_TRY_MS) {
                 val early = SystemClock.uptimeMillis() - started < FOCUS_FIRM_MS
                 if (early || drawer.currentValue == DrawerValue.Closed) {
@@ -541,7 +601,12 @@ class TvActivity : BaseActivity() {
                             onOpen = ::open,
                             onRetry = { loadShelf(home, shelf, HOME_ROW_SIZE) },
                             here = rowFocus.getValue(shelf),
-                            onHold = { file, list -> fileOptions = file to list }
+                            onHold = { file, list ->
+                                heldIn = shelf
+                                fileOptions = file to list
+                            },
+                            landOn = landing?.takeIf { it.place == shelf }?.path,
+                            onLanded = { if (landing?.place == shelf) landing = null }
                         )
                     }
                 }
@@ -570,6 +635,9 @@ class TvActivity : BaseActivity() {
             )
         }
     }
+
+    /* The Home row OK was last held in: the same file can be in two of them. */
+    private var heldIn: TvLibrary.Shelf? = null
 
     private var accountsOpen by mutableStateOf(false)
 
@@ -608,7 +676,17 @@ class TvActivity : BaseActivity() {
             is TvLoad.Done -> if (load.items.isEmpty()) {
                 TvNote(stringResource(R.string.tv_nothing_here))
             } else {
+                val state = rememberLazyGridState()
+                val place = section
+                val lander = rememberTvLander(
+                    landing?.takeIf { it.place == place }?.path,
+                    load.items,
+                    isShown = { at -> state.layoutInfo.visibleItemsInfo.any { it.index == at } },
+                    scrollTo = { state.scrollToItem(it) },
+                    onLanded = { if (landing?.place == place) landing = null }
+                )
                 LazyVerticalGrid(
+                    state = state,
                     columns = GridCells.Adaptive((shape ?: TvCardShape.WIDE).width),
                     horizontalArrangement = Arrangement.spacedBy(TvSpacing.cardGap),
                     verticalArrangement = Arrangement.spacedBy(TvSpacing.cardGap),
@@ -619,6 +697,7 @@ class TvActivity : BaseActivity() {
                         TvFileCard(
                             file,
                             onClick = { open(file, load.items) },
+                            modifier = lander.modifierFor(file.remotePath),
                             shape = shape ?: TvCardShape.WIDE,
                             onLongClick = { fileOptions = file to load.items }
                         )
@@ -637,7 +716,11 @@ class TvActivity : BaseActivity() {
                 folderPath.trimEnd('/').substringAfterLast('/')
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
-                Text(here, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                Text(here, style = MaterialTheme.typography.headlineMedium)
+                if (folderWaiting && folder is TvLoad.Done) {
+                    TvNote(stringResource(R.string.tv_loading), Modifier.padding(start = 24.dp))
+                }
+                Spacer(Modifier.weight(1f))
                 if (folderPath != OCFile.ROOT_PATH) {
                     val parent = parentOf(folderPath)
                     val parentName = if (parent == OCFile.ROOT_PATH) {
@@ -648,7 +731,10 @@ class TvActivity : BaseActivity() {
                     TvOutlinedButton(onClick = { loadFolder(parent) }) { Text(stringResource(R.string.tv_up, parentName)) }
                 }
             }
-            FileGrid(folder, TvCardShape.WIDE) { loadFolder(folderPath) }
+            // Each folder starts at its own top, not where the last one was scrolled to.
+            key(folderPath) {
+                FileGrid(folder, TvCardShape.WIDE) { loadFolder(folderPath) }
+            }
         }
     }
 
@@ -746,6 +832,8 @@ class TvActivity : BaseActivity() {
     companion object {
         private const val TAG = "TvActivity"
         private const val LEFT_GRACE_MS = 600L
+        private const val FOLDER_SLOW_MS = 600L
+        private const val LANDING_CHECK_MS = 30L
         private const val FOCUS_TRY_MS = 3000L
         private const val FOCUS_FIRM_MS = 800L
         private const val FOCUS_RETRY_MS = 200L
