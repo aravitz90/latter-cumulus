@@ -7,6 +7,8 @@
  */
 package com.nextcloud.client.tv
 
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import com.owncloud.android.datamodel.OCFile
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The card the remote goes to when a list is replaced by a newer one: [path],
@@ -50,10 +53,15 @@ data class TvLanding(val place: Any, val path: String) {
 /** Puts the remote on the card for [landOn] once [items] has it, scrolling there if it is out of sight. */
 class TvLander internal constructor(private val landOn: String?) {
     internal val card = FocusRequester()
+    internal val view = BringIntoViewRequester()
     internal var landed by mutableStateOf(false)
 
     fun modifierFor(path: String): Modifier =
-        if (path == landOn) Modifier.focusRequester(card).onFocusChanged { landed = it.hasFocus } else Modifier
+        if (path == landOn) {
+            Modifier.bringIntoViewRequester(view).focusRequester(card).onFocusChanged { landed = it.hasFocus }
+        } else {
+            Modifier
+        }
 }
 
 @Composable
@@ -79,9 +87,13 @@ fun rememberTvLander(
             runCatching { lander.card.requestFocus() }
             withFrameNanos { }
         }
+        // When the card under the remote goes (a renamed file is a new card), its neighbour has the
+        // remote for a moment and the list scrolls to that one, leaving ours half off the screen.
+        if (lander.landed) withTimeoutOrNull(SCROLL_MS) { lander.view.bringIntoView() }
         onLanded()
     }
     return lander
 }
 
 private const val LAND_TRIES = 20
+private const val SCROLL_MS = 1000L

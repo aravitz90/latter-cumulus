@@ -13,6 +13,7 @@ import android.content.Intent
 import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -95,9 +97,11 @@ fun tvFileDetails(context: Context, file: OCFile): String {
 }
 
 /** Rename: the current name to edit, then Rename or Cancel. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun TvRenameDialog(current: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(current) }
+    val rename = remember { FocusRequester() }
     val ok = name.isNotBlank() && name != current && !name.contains('/')
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -115,8 +119,14 @@ fun TvRenameDialog(current: String, onRename: (String) -> Unit, onDismiss: () ->
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (ok) onRename(name.trim()) })
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                TvButton(onClick = { onRename(name.trim()) }, enabled = ok) { Text(stringResource(R.string.tv_option_rename)) }
+            Row(
+                // Down from the name goes to Rename, not to whichever button is nearer its middle.
+                Modifier
+                    .focusProperties { enter = { if (ok) rename else FocusRequester.Default } }
+                    .focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                TvButton(onClick = { onRename(name.trim()) }, modifier = Modifier.focusRequester(rename), enabled = ok) { Text(stringResource(R.string.tv_option_rename)) }
                 TvOutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.frame_tv_ask_no)) }
             }
         }
