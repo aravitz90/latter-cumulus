@@ -67,6 +67,9 @@ class PhotoFrameSource(
             deck.clear()
             listedAt = 0L
             client = null
+            // Saved photos first: the server can take over a minute to answer or
+            // give up, and the screen would stay black. The next call asks it.
+            firstSaved(choice)?.let { return it }
         }
         if (entries.isEmpty() || System.currentTimeMillis() - listedAt > RELIST_MS) list(choice)
         repeat(entries.size.coerceAtMost(MAX_TRIES)) {
@@ -75,6 +78,11 @@ class PhotoFrameSource(
             show(choice, entry)?.let { return it }
         }
         return null
+    }
+
+    private fun firstSaved(choice: PhotoFrame.Choice): Bitmap? {
+        val entry = saved().randomOrNull() ?: return null
+        return show(choice, entry)
     }
 
     // region The list of photos
