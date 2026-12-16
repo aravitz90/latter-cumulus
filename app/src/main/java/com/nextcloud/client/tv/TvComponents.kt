@@ -9,6 +9,7 @@ package com.nextcloud.client.tv
 
 import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -30,18 +31,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -134,6 +140,11 @@ fun TvFileCard(
     shape: TvCardShape = cardShapeFor(file),
     onLongClick: (() -> Unit)? = null
 ) {
+    // The card grows out of its middle when the remote is on it, so the name under it
+    // moves down by as much as the card's bottom edge does and is never covered.
+    var focused by remember { mutableStateOf(false) }
+    var cardHeight by remember { mutableIntStateOf(0) }
+    val grown by animateFloatAsState(if (focused) 1f else 0f, label = "name")
     Column(modifier.width(shape.width)) {
         Card(
             onClick = onClick,
@@ -142,7 +153,11 @@ fun TvFileCard(
             border = TvCardFocus.border(),
             glow = TvCardFocus.glow(),
             shape = TvCardFocus.shape(),
-            modifier = Modifier.fillMaxWidth().aspectRatio(shape.aspect)
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(shape.aspect)
+                .onSizeChanged { cardHeight = it.height }
+                .onFocusChanged { focused = it.hasFocus }
         ) {
             val px = (shape.width.value * 2).toInt()
             TvThumbnail(file, px, (px / shape.aspect).toInt(), Modifier.fillMaxSize())
@@ -153,7 +168,10 @@ fun TvFileCard(
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp)
+            modifier = Modifier
+                .zIndex(1f)
+                .graphicsLayer { translationY = grown * cardHeight * (CARD_GROW - 1f) / 2 }
+                .padding(top = 8.dp, start = 2.dp, end = 2.dp)
         )
     }
 }

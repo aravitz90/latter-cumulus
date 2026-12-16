@@ -11,6 +11,7 @@ import android.content.Context
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -67,6 +68,7 @@ class TvPlayerActivity : BaseActivity() {
     private lateinit var playerView: PlayerView
     private lateinit var vlcLayout: VLCVideoLayout
     private lateinit var overlay: TextView
+    private lateinit var songName: TextView
 
     private var exo: ExoPlayer? = null
     private var vlc: MediaPlayer? = null
@@ -102,6 +104,13 @@ class TvPlayerActivity : BaseActivity() {
             setPadding(OVERLAY_PADDING, OVERLAY_PADDING / 2, OVERLAY_PADDING, OVERLAY_PADDING / 2)
             visibility = View.GONE
         }
+        songName = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = SONG_TEXT_SP
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            visibility = View.GONE
+        }
         val fill = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         root.addView(playerView, fill)
         root.addView(vlcLayout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -112,6 +121,14 @@ class TvPlayerActivity : BaseActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.START
             ).apply { setMargins(OVERLAY_MARGIN, 0, 0, OVERLAY_MARGIN) }
+        )
+        root.addView(
+            songName,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            ).apply { setMargins(OVERLAY_MARGIN, OVERLAY_MARGIN, OVERLAY_MARGIN, 0) }
         )
         setContentView(root)
         // The remote's keys go to whatever has focus: the player's own controls.
@@ -176,6 +193,7 @@ class TvPlayerActivity : BaseActivity() {
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                showSongName(files.getOrNull(player.currentMediaItemIndex))
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
                     files.getOrNull(player.currentMediaItemIndex - 1)?.let(::clearPosition)
                 }
@@ -190,6 +208,14 @@ class TvPlayerActivity : BaseActivity() {
         })
         player.prepare()
         player.play()
+        showSongName(files[index])
+    }
+
+    /* Music has no picture to tell the songs apart, so its name stays on the screen. */
+    private fun showSongName(file: OCFile?) {
+        val song = file?.takeIf { TvFileKinds.of(it.mimeType, it.remotePath, it.isFolder) == TvFileKinds.Kind.AUDIO }
+        songName.text = song?.fileName.orEmpty()
+        songName.visibility = if (song != null) View.VISIBLE else View.GONE
     }
 
     private fun cannotDecode(tracks: Tracks, type: Int): Boolean {
@@ -238,6 +264,7 @@ class TvPlayerActivity : BaseActivity() {
         playerView.visibility = View.GONE
         vlcLayout.visibility = View.VISIBLE
         vlcIndex = index
+        showSongName(file)
 
         val streams = relay ?: TvStreamRelay(ready).also { relay = it }
         val lib = LibVLC(this, arrayListOf("--audio-time-stretch", "--no-drop-late-frames", "--no-skip-frames"))
@@ -382,6 +409,7 @@ class TvPlayerActivity : BaseActivity() {
         private const val RESUME_MARGIN_MS = 60_000L
         private const val OVERLAY_MILLIS = 3500L
         private const val OVERLAY_TEXT_SP = 20f
+        private const val SONG_TEXT_SP = 28f
         private const val OVERLAY_PADDING = 32
         private const val OVERLAY_MARGIN = 72
         private const val OVERLAY_BACKGROUND = 0xAA000000.toInt()

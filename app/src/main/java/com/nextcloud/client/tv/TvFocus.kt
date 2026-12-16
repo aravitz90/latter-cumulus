@@ -31,7 +31,7 @@ import androidx.tv.material3.NavigationDrawerItemDefaults
 
 private val pill = RoundedCornerShape(50)
 private const val BUTTON_GROW = 1.1f
-private const val CARD_GROW = 1.1f
+internal const val CARD_GROW = 1.1f
 
 /** The main action: dark when resting, brand colour with a white frame when the remote is on it. */
 @Composable
