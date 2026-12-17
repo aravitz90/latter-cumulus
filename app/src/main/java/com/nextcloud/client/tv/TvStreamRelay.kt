@@ -36,7 +36,7 @@ class TvStreamRelay(private val client: NextcloudClient) {
 
     private val secret = ByteArray(SECRET_BYTES).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     private val files = ConcurrentHashMap<String, OCFile>()
-    private val server = ServerSocket(0, BACKLOG, InetAddress.getLoopbackAddress())
+    private val server = ServerSocket(0, BACKLOG, InetAddress.getByName(HOST))
     private val workers = Executors.newCachedThreadPool()
 
     @Volatile
@@ -50,7 +50,7 @@ class TvStreamRelay(private val client: NextcloudClient) {
     fun urlFor(file: OCFile): String {
         val id = file.localId.toString()
         files[id] = file
-        return "http://127.0.0.1:${server.localPort}/$secret/$id"
+        return "http://$HOST:${server.localPort}/$secret/$id"
     }
 
     fun close() {
@@ -131,6 +131,10 @@ class TvStreamRelay(private val client: NextcloudClient) {
 
     companion object {
         private const val TAG = "TvStreamRelay"
+
+        // Spelled out: Android's own loopback address is the IPv6 one, and VLC, asking 127.0.0.1, was refused.
+        private const val HOST = "127.0.0.1"
+
         private const val SECRET_BYTES = 24
         private const val BACKLOG = 8
         private const val BUFFER = 256 * 1024
