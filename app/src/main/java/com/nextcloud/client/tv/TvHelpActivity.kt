@@ -8,6 +8,7 @@
 package com.nextcloud.client.tv
 
 import android.os.Bundle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -87,7 +88,8 @@ class TvHelpActivity : AppCompatActivity() {
     @Composable
     private fun HelpScreen() {
         var shown by remember { mutableIntStateOf(0) }
-        val first = remember { FocusRequester() }
+        val topics = remember { Topic.entries.map { FocusRequester() } }
+        val first = topics.first()
         val answer = remember { FocusRequester() }
         val scroll = rememberScrollState()
         val scope = rememberCoroutineScope()
@@ -107,7 +109,7 @@ class TvHelpActivity : AppCompatActivity() {
                         current = shown == i,
                         onFocused = { shown = i },
                         onOpen = { runCatching { answer.requestFocus() } },
-                        modifier = if (i == 0) Modifier.focusRequester(first) else Modifier
+                        modifier = Modifier.focusRequester(topics[i])
                     )
                 }
             }
@@ -115,6 +117,7 @@ class TvHelpActivity : AppCompatActivity() {
             val ring = remember { MutableInteractionSource() }
             val reading by ring.collectIsFocusedAsState()
             val topic = Topic.entries[shown]
+            BackHandler(enabled = reading) { runCatching { topics[shown].requestFocus() } }
             Column(
                 Modifier
                     .weight(1f)

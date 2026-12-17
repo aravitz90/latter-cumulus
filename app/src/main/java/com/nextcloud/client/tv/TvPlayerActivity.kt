@@ -93,6 +93,9 @@ class TvPlayerActivity : BaseActivity() {
             setShowNextButton(files.size > 1)
             setShowPreviousButton(files.size > 1)
             controllerAutoShow = true
+            // Fading out leaves just the progress bar for a moment, and OK then landed on the gear
+            // instead of pause. Gone at once, OK always brings the controls back on pause.
+            setControllerAnimationEnabled(false)
             artworkDisplayMode = PlayerView.ARTWORK_DISPLAY_MODE_FIT
             defaultArtwork = ContextCompat.getDrawable(this@TvPlayerActivity, R.drawable.ic_music_grey600)
         }
