@@ -9,12 +9,12 @@ package com.owncloud.android.ui.asynctasks
 
 import android.content.Context
 import com.nextcloud.client.account.User
+import com.nextcloud.client.files.LinkedFile
 import com.owncloud.android.R
 import com.owncloud.android.datamodel.FileDataStorageManager
 import com.owncloud.android.datamodel.OCFile
 import com.owncloud.android.lib.common.utils.Log_OC
 import com.owncloud.android.lib.resources.files.ReadFileRemoteOperation
-import com.owncloud.android.lib.resources.files.SearchRemoteOperation
 import com.owncloud.android.lib.resources.files.model.RemoteFile
 import com.owncloud.android.lib.resources.status.OCCapability
 import com.owncloud.android.operations.RefreshFolderOperation
@@ -60,21 +60,10 @@ class FetchRemoteFileTask(
         return syncAndReturnFile(remoteFile, context) to null
     }
 
-    private fun searchRemoteFile(context: Context): String {
-        val result = SearchRemoteOperation(
-            fileId,
-            SearchRemoteOperation.SearchType.FILE_ID_SEARCH,
-            false,
-            capabilities
-        ).execute(user, context)
-
-        if (!result.isSuccess || result.data.isNullOrEmpty()) {
-            throw Exception("Search operation failed: ${result.getLogMessage(context)}")
-        }
-
-        return (result.data[0] as? RemoteFile)?.remotePath
-            ?: throw Exception(context.getString(R.string.remote_file_fetch_failed))
-    }
+    // A file this account doesn't have gets a plain message, not "failed: 207 (success)".
+    private fun searchRemoteFile(context: Context): String =
+        LinkedFile.pathIn(user, fileId, capabilities, context)
+            ?: throw Exception(LinkedFile.notInAccount(user, context))
 
     private fun readRemoteFile(remotePath: String, context: Context): RemoteFile {
         val result = ReadFileRemoteOperation(remotePath).execute(user, context)

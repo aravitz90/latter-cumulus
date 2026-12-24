@@ -66,6 +66,7 @@ import com.nextcloud.client.di.Injectable
 import com.nextcloud.client.di.ViewModelFactory
 import com.nextcloud.client.editimage.EditImageActivity
 import com.nextcloud.client.files.DeepLinkHandler
+import com.nextcloud.client.files.LinkedFile
 import com.nextcloud.client.jobs.download.FileDownloadEventBroadcaster
 import com.nextcloud.client.jobs.download.FileDownloadHelper
 import com.nextcloud.client.jobs.download.FileDownloadWorker
@@ -2944,6 +2945,9 @@ class FileDisplayActivity :
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onMessageEvent(event: SyncEventFinished) {
+        // A screen being replaced by another account's would open the file as the old account
+        if (isFinishing) return
+
         val bundle = event.intent.extras
         val file = bundle?.get(EXTRA_FILE) as OCFile? ?: return
 
@@ -3136,7 +3140,58 @@ class FileDisplayActivity :
         dialog.show()
     }
 
+    /**
+     * This screen's file list belongs to the account it was opened with, so another account's
+     * file needs a fresh screen. Looks first: if that account doesn't have the file, nothing changes.
+     */
+    private fun openInOtherAccount(user: User, fileId: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val path = runCatching {
+                val capability = CapabilityUtils.getCapability(user, applicationContext)
+                LinkedFile.pathIn(user, fileId, capability, applicationContext)
+            }
+            withContext(Dispatchers.Main) {
+                when {
+                    path.isFailure -> onFileRequestError(path.exceptionOrNull())
+
+                    path.getOrNull() == null -> {
+                        dismissLoadingDialog()
+                        DisplayUtils.showSnackMessage(
+                            this@FileDisplayActivity,
+                            LinkedFile.notInAccount(user, applicationContext)
+                        )
+                    }
+
+                    else -> restartInAccount(user) { putExtra(KEY_FILE_ID, fileId) }
+                }
+            }
+        }
+    }
+
+    private fun restartInAccount(user: User, what: Intent.() -> Unit) {
+        dismissLoadingDialog()
+        if (!userAccountManager.setCurrentOwnCloudAccount(user.accountName)) {
+            DisplayUtils.showSnackMessage(this, getString(R.string.associated_account_not_found))
+            return
+        }
+        finish()
+        startActivity(
+            Intent(this, FileDisplayActivity::class.java)
+                .setAction(Intent.ACTION_VIEW)
+                .putExtra(KEY_ACCOUNT, user.accountName)
+                .apply(what)
+        )
+    }
+
+    private fun isOtherAccount(user: User?): Boolean =
+        user != null && storageManager?.user?.nameEquals(user) == false
+
     private fun openFile(user: User?, fileId: String?) {
+        if (user != null && fileId != null && isOtherAccount(user)) {
+            openInOtherAccount(user, fileId)
+            return
+        }
+
         setUser(user)
 
         if (fileId == null) {
@@ -3169,6 +3224,11 @@ class FileDisplayActivity :
     }
 
     private fun openFileByPath(user: User, filepath: String?) {
+        if (filepath != null && isOtherAccount(user)) {
+            restartInAccount(user) { putExtra(KEY_FILE_PATH, filepath) }
+            return
+        }
+
         setUser(user)
 
         if (filepath == null) {
